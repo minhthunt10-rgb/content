@@ -1,0 +1,44 @@
+/* Bộ màu lấy từ logo Grow with English:
+   cam #FF8744 · vàng #FAD372 · xanh lá nhạt #9AD87C · xanh lá đậm #589038 · nền kem #FFFEF4 */
+:root {
+  --bg: #fffef4;
+  --surface: #ffffff;
+  --ink: #2c3523;
+  --muted: #667058;
+  --line: #f0e8c8;
+  --accent: #e8742f;
+  --mit: #fad372;
+  --mit-soft: #fff3c9;
+  --hv: #3f7d2c; --hv-bg: #e4f5d8;
+  --br: #b4530f; --br-bg: #ffe6cc;
+  --td: #7a5c00; --td-bg: #fdefb4;
+  --done: #3f8f2f;
+  --ph: #fad372;
+  --navy: #3e5b2b;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1b2015; --surface: #252c1d; --ink: #f6f3e4; --muted: #bcc4a8; --line: #3a4430;
+  --accent: #ff8f4f; --mit: #fad372; --mit-soft: #3b3716;
+  --hv: #a9e08c; --hv-bg: #24361b; --br: #ffb27a; --br-bg: #3e2814; --td: #f0d070; --td-bg: #3d3516;
+  --done: #7bdc6a; --ph: #6b5a14; --navy: #3a5228;
+}}
+:root[data-theme="dark"] {
+  --bg: #1b2015; --surface: #252c1d; --ink: #f6f3e4; --muted: #bcc4a8; --line: #3a4430;
+  --accent: #ff8f4f; --mit: #fad372; --mit-soft: #3b3716;
+  --hv: #a9e08c; --hv-bg: #24361b; --br: #ffb27a; --br-bg: #3e2814; --td: #f0d070; --td-bg: #3d3516;
+  --done: #7bdc6a; --ph: #6b5a14; --navy: #3a5228;
+}
+/* thay các mảng xanh dương / tím còn sót bằng xanh lá và vàng của logo */
+.pl-tuyendung { background: #fad372; }
+.ds-bh .n { background: #e4f5d8; color: #3f7d2c; }
+.ds-bh button { color: #3f7d2c; border-color: #cfe9bd; }
+.ds-bl .ds-card { --c: #589038; }
+.ds-bl .ds-t { color: #2f4a22; }
+.pthumb.ty-carousel { background: linear-gradient(160deg, #e4f5d8, #f3fbea); }
+.card-ill.ty-carousel { background: #e4f5d8; }
+.ty-carousel { background: #9ad87c; }
+.pfmt.ro.ty-carousel { background: #e4f5d8; color: #2f5a1f; }
+.kind.img, .kchip.img { background: var(--td-bg); }
+.swapnote { background: #eaf6df; color: #2f5a1f; }
+header.top.hero { background: radial-gradient(circle at 15% 20%, #ffe6cc 0 30%, transparent 31%), radial-gradient(circle at 90% 0%, #e4f5d8 0 35%, transparent 36%), linear-gradient(135deg, #fffaec, #fff3c9 60%, #f1fae8); border-color: #fde0c8; }
+.hero-me { background: radial-gradient(circle, #fff 0 60%, #ffe6cc 61%); }
