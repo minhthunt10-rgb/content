@@ -128,13 +128,15 @@
         '<span>Màu ombre</span><div><div class="dm-seg" data-g="tone"><button data-v="xanh">Xanh lá nhạt</button><button data-v="cam">Cam nhạt</button></div></div>' +
         '<span>Khổ ảnh</span><div><div class="dm-seg" data-g="mau"><button data-v="doc">Dọc 4:5</button><button data-v="vuong">Vuông 1:1</button></div></div>' +
       '</div>' +
+      '<div class="dm-gt" style="margin-top:14px">Độ dài dải ombre</div>' +
+      SL("Dải trên", 'min="0" max="400" value="100" data-l="oht"') + SL("Dải dưới", 'min="0" max="300" value="100" data-l="oh"') +
       '<details class="dm-lay"><summary>Chỉnh cỡ chữ, logo và vị trí</summary>' +
         '<div class="dm-gt" style="margin-top:12px">Khối trên · logo + tên trung tâm</div>' +
         SL("Cỡ chữ", 'min="60" max="170" value="100" data-l="ts"') + SL("Cỡ logo", 'min="50" max="220" value="100" data-l="ls"') +
         SL("Ngang", 'min="-300" max="500" value="0" data-l="tx"') + SL("Dọc", 'min="-40" max="600" value="0" data-l="ty"') +
         '<div class="dm-gt" style="margin-top:14px">Khối dưới · lớp, lời mời, liên hệ</div>' +
         SL("Cỡ chữ", 'min="60" max="170" value="100" data-l="bs"') + SL("Ngang", 'min="-400" max="400" value="0" data-l="bx"') +
-        SL("Dọc", 'min="-700" max="40" value="0" data-l="by"') + SL("Độ cao ombre", 'min="50" max="160" value="100" data-l="oh"') +
+        SL("Dọc", 'min="-700" max="40" value="0" data-l="by"') +
         '<div class="dm-tools" style="margin-top:12px"><button data-lreset>Về mặc định chữ & logo</button></div>' +
       '</details>' +
     '</section>' +
@@ -159,7 +161,7 @@
   var $ = function (s) { return root.querySelector(s); };
   function phctl(hide) { root.querySelectorAll("[data-phctl]").forEach(function (el) { el.hidden = hide; }); var e = $("[data-phempty]"); if (e) e.hidden = !hide; }
   var cv = $("[data-cv]"), cx = cv.getContext("2d");
-  var LAY0 = { ts: 100, ls: 100, tx: 0, ty: 0, bs: 100, bx: 0, by: 0, oh: 100, wm: 14 };
+  var LAY0 = { ts: 100, ls: 100, tx: 0, ty: 0, bs: 100, bx: 0, by: 0, oh: 100, oht: 100, wm: 14 };
   var st = { lay: Object.assign({}, LAY0), pos: "duoi", tone: "xanh", nen: "ombrexanh", mau: "doc", kieu: "0", f: {}, capEdited: false };
   var photo = null, photoSrc = null, rot = 0, logo = null, masks = [], boxes = [], boxOn = "", boxing = null, PT = null, maskOn = false, painting = null, hover = null, OFF = [];
   function offCv(i) { var c = OFF[i] || (OFF[i] = document.createElement("canvas")); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.filter = "none"; x.clearRect(0, 0, W, H); return c; }
@@ -335,7 +337,7 @@
   }
   // dải ombre chỉ nằm sau chữ: đặc ngay sau chữ, mờ dần nhanh ra phía ảnh để ảnh vẫn rõ
   function band(edge, len, fromTop) {
-    len = Math.max(20, len);
+    len = Math.max(1, len);
     if (fromTop) {
       var e1 = Math.min(H, edge + len), f = edge / e1, g = cx.createLinearGradient(0, 0, 0, e1);
       g.addColorStop(0, "rgba(" + LG + ",1)"); g.addColorStop(f, "rgba(" + LG + ",.9)");
@@ -352,7 +354,7 @@
   function footBand(o) {
     cx.save(); cx.globalAlpha = 0; var r = footText(o); cx.restore();
     var top = r + st.lay.by + o.s(8) - o.s(30);
-    band(top, o.s(170) * (st.lay.oh || 100) / 100, false);
+    band(top, o.s(170) * st.lay.oh / 100, false);
   }
   function corner(sq, ring) {   // logo góc trái + điểm góc phải
     var I = info();
@@ -387,7 +389,7 @@
   function topBrand(sq, s) {
     var L = st.lay, k = L.ts / 100, lr = (sq ? 38 : 42) * L.ls / 100;
     var cy = 36 + lr + L.ty, tx = 36 + 2 * lr + 22 + L.tx;
-    band(Math.max(36 + 2 * lr + L.ty, cy + s(40) * k) + 14, s(120) * (L.oh || 100) / 100, true);
+    band(Math.max(36 + 2 * lr + L.ty, cy + s(40) * k) + 14, s(120) * L.oht / 100, true);
     corner(sq, ON_LIGHT.ring);
     txt(BRAND, tx, cy - 4 * k, "700 " + s(34) * k + "px " + SERIF, ON_LIGHT.c1);
     txt(TAG, tx, cy - 4 * k + s(32) * k, "italic 600 " + s(18) * k + "px " + SERIF, ON_LIGHT.c2);
@@ -408,7 +410,7 @@
       coverPhoto(0, 0, W, H);
       var s = function (v) { return Math.round(v * (sq ? 0.9 : 1)); }, L = st.lay, k = L.ts / 100;
       var lr = s(38) * L.ls / 100, cy = 32 + lr + L.ty, by = cy + lr + s(50) * k;
-      band(by + s(42) * k + 14, s(120) * (L.oh || 100) / 100, true);
+      band(by + s(42) * k + 14, s(120) * L.oht / 100, true);
       var fo = opt({ s: botS(s), pad: s(44), noBrand: true });
       footBand(fo);
       logoAt(W / 2 + L.tx, cy, lr, ON_LIGHT.ring, 3);
