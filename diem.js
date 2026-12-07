@@ -333,6 +333,27 @@
     g.addColorStop(0, "rgba(" + rgb + "," + a0 + ")"); g.addColorStop(0.45, "rgba(" + rgb + "," + (mid != null ? mid : (a0 + a1) * 0.55) + ")"); g.addColorStop(1, "rgba(" + rgb + "," + a1 + ")");
     cx.fillStyle = g; cx.fillRect(0, y0, W, y1 - y0);
   }
+  // dải ombre chỉ nằm sau chữ: đặc ngay sau chữ, mờ dần nhanh ra phía ảnh để ảnh vẫn rõ
+  function band(edge, len, fromTop) {
+    len = Math.max(20, len);
+    if (fromTop) {
+      var e1 = Math.min(H, edge + len), f = edge / e1, g = cx.createLinearGradient(0, 0, 0, e1);
+      g.addColorStop(0, "rgba(" + LG + ",1)"); g.addColorStop(f, "rgba(" + LG + ",.9)");
+      g.addColorStop(f + (1 - f) * 0.35, "rgba(" + LG + ",.4)"); g.addColorStop(f + (1 - f) * 0.7, "rgba(" + LG + ",.07)"); g.addColorStop(1, "rgba(" + LG + ",0)");
+      cx.fillStyle = g; cx.fillRect(0, 0, W, e1);
+    } else {
+      var y0 = Math.max(0, edge - len), k = (edge - y0) / (H - y0), g2 = cx.createLinearGradient(0, y0, 0, H);
+      g2.addColorStop(0, "rgba(" + LG + ",0)"); g2.addColorStop(k * 0.3, "rgba(" + LG + ",.07)"); g2.addColorStop(k * 0.65, "rgba(" + LG + ",.4)");
+      g2.addColorStop(k, "rgba(" + LG + ",.9)"); g2.addColorStop(1, "rgba(" + LG + ",1)");
+      cx.fillStyle = g2; cx.fillRect(0, y0, W, H - y0);
+    }
+  }
+  // đo khối chữ chân ảnh (vẽ ẩn) rồi đặt ombre ngay sau chữ
+  function footBand(o) {
+    cx.save(); cx.globalAlpha = 0; var r = footText(o); cx.restore();
+    var top = r + st.lay.by + o.s(8) - o.s(30);
+    band(top, o.s(170) * (st.lay.oh || 100) / 100, false);
+  }
   function corner(sq, ring) {   // logo góc trái + điểm góc phải
     var I = info();
     var L = st.lay, lr = (sq ? 38 : 42) * L.ls / 100;
@@ -365,9 +386,9 @@
   function opt(o) { var r = {}; Object.keys(ON_LIGHT).forEach(function (k) { r[k] = ON_LIGHT[k]; }); Object.keys(o).forEach(function (k) { r[k] = o[k]; }); return r; }
   function topBrand(sq, s) {
     var L = st.lay, k = L.ts / 100, lr = (sq ? 38 : 42) * L.ls / 100;
-    ombre(0, Math.min(H, H * (sq ? 0.24 : 0.20) * Math.max(1, k, L.ls / 100) + Math.max(0, L.ty)), LG, 1, 0, 0.88);
-    corner(sq, ON_LIGHT.ring);
     var cy = 36 + lr + L.ty, tx = 36 + 2 * lr + 22 + L.tx;
+    band(Math.max(36 + 2 * lr + L.ty, cy + s(40) * k) + 14, s(120) * (L.oh || 100) / 100, true);
+    corner(sq, ON_LIGHT.ring);
     txt(BRAND, tx, cy - 4 * k, "700 " + s(34) * k + "px " + SERIF, ON_LIGHT.c1);
     txt(TAG, tx, cy - 4 * k + s(32) * k, "italic 600 " + s(18) * k + "px " + SERIF, ON_LIGHT.c2);
   }
@@ -377,21 +398,23 @@
       coverPhoto(0, 0, W, H);
       var s = function (v) { return Math.round(v * (sq ? 0.9 : 1)); };
       var top = st.pos === "tren";
-      ombre(botStart(top ? (sq ? 0.70 : 0.76) : (sq ? 0.58 : 0.64), top), H, LG, 0, 1, 0.92);
+      var fo = opt({ s: botS(s), pad: s(44), noBrand: top });
+      footBand(fo);
       if (top) topBrand(sq, s); else corner(sq, ON_LIGHT.ring);
-      botShift(function () { footText(opt({ s: botS(s), pad: s(44), noBrand: top })); });
+      botShift(function () { footText(fo); });
     },
     // 2. Ombre trên + dưới: tên trung tâm ở trên, lời mời ở dưới
     haidau: function (sq) {
       coverPhoto(0, 0, W, H);
       var s = function (v) { return Math.round(v * (sq ? 0.9 : 1)); }, L = st.lay, k = L.ts / 100;
       var lr = s(38) * L.ls / 100, cy = 32 + lr + L.ty, by = cy + lr + s(50) * k;
-      ombre(0, Math.min(H, Math.max(H * (sq ? 0.26 : 0.22), by + s(34) * k + 110)), LG, 1, 0, 0.93);
-      ombre(botStart(sq ? 0.74 : 0.78, true), H, LG, 0, 1, 0.92);
+      band(by + s(42) * k + 14, s(120) * (L.oh || 100) / 100, true);
+      var fo = opt({ s: botS(s), pad: s(44), noBrand: true });
+      footBand(fo);
       logoAt(W / 2 + L.tx, cy, lr, ON_LIGHT.ring, 3);
       txt(BRAND, W / 2 + L.tx, by, "700 " + s(36) * k + "px " + SERIF, ON_LIGHT.c1, "center");
       txt(TAG, W / 2 + L.tx, by + s(34) * k, "italic 600 " + s(19) * k + "px " + SERIF, ON_LIGHT.c2, "center");
-      botShift(function () { footText(opt({ s: botS(s), pad: s(44), noBrand: true })); });
+      botShift(function () { footText(fo); });
     },
     // 3. Khung kính mờ ở chân ảnh, căn trái
     kinhmo: function (sq) {
