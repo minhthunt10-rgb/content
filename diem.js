@@ -7,6 +7,8 @@
   var C = { green: "#5A923F", greenDk: "#3F6E2A", orange: "#E8742F", orangeSoft: "#FDE5D3", cream: "#FDF8EE", ink: "#2b2219", muted: "#6b5d4f" };
   var W = 1080, H = 1350;
   var DKEY = "diem-draft";
+  var TX0 = { brand: "Tiếng Anh Ms. Minh Thư", tag: "Đồng hành cùng các em học sinh học tốt tiếng Anh hơn mỗi ngày", cta1: "KIỂM TRA ĐẦU VÀO & HỌC THỬ MIỄN PHÍ", cta2: "Liên hệ Ms. Minh Thư · 0966.101.957" };
+  function TXR(k, lb) { return '<div class="dm-txr" data-txr="' + k + '"><label><input type="checkbox" checked>' + lb + '</label><input type="text" maxlength="90" placeholder="' + (k === "line" ? "Ví dụ: Lớp 9 · Kiểm tra giữa kì I" : TX0[k]) + '"></div>'; }
   var CTA = "Ba mẹ đang lo lắng về tiếng Anh của con, hoặc con đang mất gốc không biết bắt đầu từ đâu? Đăng ký test đầu vào + học thử miễn phí qua zalo hoặc ib cho Ms để xếp lịch.";
 
   var css = document.createElement("style");
@@ -41,6 +43,12 @@
     "#v-diem .dm-seg button:disabled{opacity:.4;cursor:not-allowed}" +
     "#v-diem .dm-opts{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;align-items:center}" +
     "#v-diem .dm-opts>span{font-size:13px;font-weight:600;color:var(--ink)}" +
+    "#v-diem .dm-txr{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:0 0 8px}" +
+    "#v-diem .dm-txr label{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;font-weight:600;cursor:pointer}" +
+    "#v-diem .dm-txr input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#3f7a2c;flex:none}" +
+    "#v-diem .dm-txr input[type=text]{margin:0}" +
+    "#v-diem .dm-txr.off input[type=text]{opacity:.45}" +
+    "@media(max-width:520px){#v-diem .dm-txr{grid-template-columns:1fr;gap:4px}}" +
     "@media(max-width:520px){#v-diem .dm-opts{grid-template-columns:1fr}#v-diem .dm-opts>span{margin-top:6px}}" +
     "#v-diem .dm-tools{display:flex;flex-wrap:wrap;gap:6px}" +
     "#v-diem .dm-tools button{font:inherit;font-size:13px;font-weight:500;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .15s}" +
@@ -128,6 +136,8 @@
         '<span>Màu ombre</span><div><div class="dm-seg" data-g="tone"><button data-v="xanh">Xanh lá nhạt</button><button data-v="cam">Cam nhạt</button></div></div>' +
         '<span>Khổ ảnh</span><div><div class="dm-seg" data-g="mau"><button data-v="doc">Dọc 4:5</button><button data-v="vuong">Vuông 1:1</button></div></div>' +
       '</div>' +
+      '<div class="dm-gt" style="margin-top:16px">Dòng chữ trên ảnh <small style="text-transform:none;letter-spacing:0;font-weight:500">· bỏ tick để ẩn, sửa chữ trực tiếp, xóa trắng = chữ gốc</small></div>' +
+      TXR("line", "Lớp · bài kiểm tra") + TXR("brand", "Tên trung tâm") + TXR("tag", "Câu đồng hành") + TXR("cta1", "Lời mời") + TXR("cta2", "Liên hệ") +
       '<div class="dm-gt" style="margin-top:14px">Độ dài dải ombre</div>' +
       SL("Dải trên", 'min="0" max="400" value="100" data-l="oht"') + SL("Dải dưới", 'min="0" max="300" value="100" data-l="oh"') +
       '<details class="dm-lay"><summary>Chỉnh cỡ chữ, logo và vị trí</summary>' +
@@ -162,7 +172,7 @@
   function phctl(hide) { root.querySelectorAll("[data-phctl]").forEach(function (el) { el.hidden = hide; }); var e = $("[data-phempty]"); if (e) e.hidden = !hide; }
   var cv = $("[data-cv]"), cx = cv.getContext("2d");
   var LAY0 = { ts: 100, ls: 100, tx: 0, ty: 0, bs: 100, bx: 0, by: 0, oh: 100, oht: 100, wm: 14 };
-  var st = { lay: Object.assign({}, LAY0), pos: "duoi", tone: "xanh", nen: "ombrexanh", mau: "doc", kieu: "0", f: {}, capEdited: false };
+  var st = { on: {}, tt: {}, lay: Object.assign({}, LAY0), pos: "duoi", tone: "xanh", nen: "ombrexanh", mau: "doc", kieu: "0", f: {}, capEdited: false };
   var photo = null, photoSrc = null, rot = 0, logo = null, masks = [], boxes = [], boxOn = "", boxing = null, PT = null, maskOn = false, painting = null, hover = null, OFF = [];
   function offCv(i) { var c = OFF[i] || (OFF[i] = document.createElement("canvas")); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.filter = "none"; x.clearRect(0, 0, W, H); return c; }
   function applyRot() {
@@ -173,11 +183,11 @@
     var x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(photoSrc, -sw / 2, -sh / 2);
     photo = c;
   }
-  try { var sv = JSON.parse(localStorage.getItem(DKEY) || "null"); if (sv) { st.mau = sv.mau === "vuong" ? "vuong" : "doc"; if (sv.nen && /^(ombrexanh|haidau|kinhmo)$/.test(sv.nen)) st.nen = sv.nen; if (sv.tone === "cam") st.tone = "cam"; if (sv.pos === "tren" || sv.pos === "chiduoi") st.pos = sv.pos; if (sv.lay) Object.keys(LAY0).forEach(function (k) { if (typeof sv.lay[k] === "number") st.lay[k] = sv.lay[k]; }); st.kieu = sv.kieu || st.kieu; st.f = sv.f || {}; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(DKEY) || "null"); if (sv) { st.mau = sv.mau === "vuong" ? "vuong" : "doc"; if (sv.nen && /^(ombrexanh|haidau|kinhmo)$/.test(sv.nen)) st.nen = sv.nen; if (sv.tone === "cam") st.tone = "cam"; if (sv.pos === "tren" || sv.pos === "chiduoi") st.pos = sv.pos; if (sv.lay) Object.keys(LAY0).forEach(function (k) { if (typeof sv.lay[k] === "number") st.lay[k] = sv.lay[k]; }); st.kieu = sv.kieu || st.kieu; st.f = sv.f || {}; if (sv.on) st.on = sv.on; if (sv.tt) st.tt = sv.tt; } } catch (e) {}
   root.querySelectorAll("[data-f]").forEach(function (el) { if (st.f[el.dataset.f] != null) el.value = st.f[el.dataset.f]; });
   if (!st.f.thang) { $('[data-f="thang"]').value = "10"; }
 
-  function saveDraft() { try { localStorage.setItem(DKEY, JSON.stringify({ lay: st.lay, nen: st.nen, tone: st.tone, pos: st.pos, mau: st.mau, kieu: st.kieu, f: st.f })); } catch (e) {} }
+  function saveDraft() { try { localStorage.setItem(DKEY, JSON.stringify({ lay: st.lay, nen: st.nen, tone: st.tone, pos: st.pos, mau: st.mau, kieu: st.kieu, f: st.f, on: st.on, tt: st.tt })); } catch (e) {} }
   function readF() { root.querySelectorAll("[data-f]").forEach(function (el) { st.f[el.dataset.f] = el.value.trim(); }); }
   function segSync() {
     root.querySelectorAll('[data-g="mau"] button').forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === st.mau); });
@@ -230,8 +240,11 @@
   function wrap(t, max) { var words = String(t).split(/\s+/), lines = [], ln = ""; words.forEach(function (w) { var test = ln ? ln + " " + w : w; if (cx.measureText(test).width > max && ln) { lines.push(ln); ln = w; } else ln = test; }); if (ln) lines.push(ln); return lines; }
   function center(t, y) { cx.textAlign = "center"; cx.fillText(t, W / 2, y); }
   // ---------- các mẫu nền ----------
-  var BRAND = "Tiếng Anh Ms. Minh Thư", TAG = "Đồng hành cùng các em học sinh học tốt tiếng Anh hơn mỗi ngày";
-  var CTA1 = "KIỂM TRA ĐẦU VÀO & HỌC THỬ MIỄN PHÍ", CTA2 = "Liên hệ Ms. Minh Thư · 0966.101.957", WEB = "msminhthu.com";
+  var BRAND, TAG, CTA1, CTA2, WEB = "msminhthu.com";
+  function setTexts() {   // chữ cô sửa ở bước 4 (trống = chữ gốc)
+    BRAND = st.tt.brand || TX0.brand; TAG = st.tt.tag || TX0.tag; CTA1 = st.tt.cta1 || TX0.cta1; CTA2 = st.tt.cta2 || TX0.cta2;
+  }
+  function on(k) { return st.on[k] !== false; }
   var RED = "#D62828", SERIF = "Fraunces, Georgia, serif", SANS = "'Be Vietnam Pro', sans-serif";
   function ls(v) { if (cx.letterSpacing !== undefined) cx.letterSpacing = v + "px"; }
   function txt(t, x, y, font, color, align, sp) { cx.font = font; cx.fillStyle = color; cx.textAlign = align || "left"; ls(sp || 0); cx.fillText(t, x, y); ls(0); }
@@ -367,20 +380,21 @@
   // khối chữ chân ảnh: dòng chúc mừng, tên trung tâm, câu đồng hành, CTA, liên hệ (từ dưới lên)
   function footText(o) {
     var I = info(), y = H - o.pad, al = o.align || "center", x = al === "left" ? o.x : W / 2;
-    txt(CTA2, x, y, "500 " + o.s(19) + "px " + SANS, o.c3, al); y -= o.s(36);
-    txt(CTA1, x, y - o.s(4), "800 " + o.s(22) + "px " + SANS, ON_LIGHT.cta, al, 1.5);
-    y -= o.s(50);
+    if (on("cta2")) { txt(CTA2, x, y, "500 " + o.s(19) + "px " + SANS, o.c3, al); y -= o.s(36); }
+    if (on("cta1")) { txt(CTA1, x, y - o.s(4), "800 " + o.s(22) + "px " + SANS, ON_LIGHT.cta, al, 1.5); y -= o.s(50); }
+    else if (on("cta2")) y -= o.s(14);
     if (!o.noBrand) {
-      txt(TAG, x, y, "italic 600 " + o.s(19) + "px " + SERIF, o.c2, al); y -= o.s(34);
-      if (o.logo) {   // logo nhỏ ngay trước tên trung tâm
+      if (on("tag")) { txt(TAG, x, y, "italic 600 " + o.s(19) + "px " + SERIF, o.c2, al); y -= o.s(34); }
+      if (!on("brand")) {}
+      else if (o.logo) {   // logo nhỏ ngay trước tên trung tâm
         var bf = "700 " + o.s(36) + "px " + SERIF; cx.font = bf; var tw = cx.measureText(BRAND).width, lr2 = o.s(30), gap = o.s(14);
         var x0 = al === "left" ? x : x - (2 * lr2 + gap + tw) / 2;
         logoAt(x0 + lr2, y - o.s(12), lr2, o.ring, 2.5);
         txt(BRAND, x0 + 2 * lr2 + gap, y, bf, o.c1, "left");
-      } else txt(BRAND, x, y, "700 " + o.s(36) + "px " + SERIF, o.c1, al);
-      y -= o.s(44);
+        y -= o.s(44);
+      } else { txt(BRAND, x, y, "700 " + o.s(36) + "px " + SERIF, o.c1, al); y -= o.s(44); }
     }
-    if (I.line) {
+    if (I.line && on("line")) {
       cx.font = fitFont(I.line, "italic 600 #px " + SERIF, W - 2 * (o.x || 80), o.s(24)); cx.fillStyle = o.accentText || o.accent; cx.textAlign = al; cx.fillText(I.line, x, y);
       y -= o.s(36);
     }
@@ -397,8 +411,8 @@
     var cy = 36 + lr + L.ty, tx = 36 + 2 * lr + 22 + L.tx;
     band(Math.max(36 + 2 * lr + L.ty, cy + s(40) * k) + 14, s(120) * L.oht / 100, true);
     corner(sq, ON_LIGHT.ring);
-    txt(BRAND, tx, cy - 4 * k, "700 " + s(34) * k + "px " + SERIF, ON_LIGHT.c1);
-    txt(TAG, tx, cy - 4 * k + s(32) * k, "italic 600 " + s(18) * k + "px " + SERIF, ON_LIGHT.c2);
+    if (on("brand")) txt(BRAND, tx, cy - 4 * k, "700 " + s(34) * k + "px " + SERIF, ON_LIGHT.c1);
+    if (on("tag")) txt(TAG, tx, cy - 4 * k + s(32) * k, "italic 600 " + s(18) * k + "px " + SERIF, ON_LIGHT.c2);
   }
   var NEN = {
     // 1. Ombre ở chân ảnh
@@ -421,8 +435,8 @@
       var fo = opt({ s: botS(s), pad: s(44), noBrand: true });
       footBand(fo);
       logoAt(W / 2 + L.tx, cy, lr, ON_LIGHT.ring, 3);
-      txt(BRAND, W / 2 + L.tx, by, "700 " + s(36) * k + "px " + SERIF, ON_LIGHT.c1, "center");
-      txt(TAG, W / 2 + L.tx, by + s(34) * k, "italic 600 " + s(19) * k + "px " + SERIF, ON_LIGHT.c2, "center");
+      if (on("brand")) txt(BRAND, W / 2 + L.tx, by, "700 " + s(36) * k + "px " + SERIF, ON_LIGHT.c1, "center");
+      if (on("tag")) txt(TAG, W / 2 + L.tx, by + s(34) * k, "italic 600 " + s(19) * k + "px " + SERIF, ON_LIGHT.c2, "center");
       botShift(function () { footText(fo); });
     },
     // 3. Khung kính mờ ở chân ảnh, căn trái
@@ -431,7 +445,7 @@
       var s = function (v) { return Math.round(v * (sq ? 0.9 : 1)); }, I = info(), L = st.lay;
       var top = st.pos === "tren";
       if (top) topBrand(sq, s);
-      var ph = (s(I.line ? 262 : 226) - (top ? s(78) : 0)) * L.bs / 100, py = H - 40 - ph + L.by, px = 40, pw = W - 80;
+      var ph = (s(262) - s(I.line && on("line") ? 0 : 36) - (top ? s(78) : s(on("brand") ? 0 : 44) + s(on("tag") ? 0 : 34)) - s(on("cta1") ? 0 : 36) - s(on("cta2") ? 0 : 36)) * L.bs / 100, py = H - 40 - ph + L.by, px = 40, pw = W - 80;
       shadow("rgba(40,70,30,.18)", 24, 6); cx.fillStyle = "#fff"; rr(px, py, pw, ph, 28); cx.fill(); noShadow();
       cx.save(); rr(px, py, pw, ph, 28); cx.clip(); coverPhoto(px, py, pw, ph, 22); cx.fillStyle = "rgba(" + LG + ",.82)"; cx.fillRect(px, py, pw, ph); cx.restore();
       cx.strokeStyle = ON_LIGHT.edge; cx.lineWidth = 1.5; rr(px, py, pw, ph, 28); cx.stroke();
@@ -442,14 +456,14 @@
     }
   };
   function draw() {
-    ON_LIGHT = TONES[st.tone] || TONES.xanh; LG = ON_LIGHT.rgb;
+    setTexts(); ON_LIGHT = TONES[st.tone] || TONES.xanh; LG = ON_LIGHT.rgb;
     var sq = st.mau === "vuong"; H = sq ? 1080 : 1350; if (cv.height !== H) cv.height = H;
     cx.save(); cx.textBaseline = "alphabetic"; noShadow(); ls(0);
     (NEN[st.nen] || NEN.ombrexanh)(sq);
     cx.restore();
   }
 
-  function refresh() { readF(); segSync(); draw(); fillCap(); saveDraft(); }
+  function refresh() { readF(); segSync(); txSync(); draw(); fillCap(); saveDraft(); }
 
   // ---------- sự kiện ----------
   // ô Lớp / Bài kiểm tra đổi thì dòng chữ trên ảnh đổi theo
@@ -468,6 +482,21 @@
     });
   });
   root.querySelectorAll("[data-f]").forEach(function (el) { el.addEventListener("input", refresh); });
+  function txSync() {
+    root.querySelectorAll("[data-txr]").forEach(function (r) {
+      var k = r.dataset.txr, t = r.querySelector("input[type=text]");
+      r.querySelector("input[type=checkbox]").checked = on(k); r.classList.toggle("off", !on(k));
+      if (document.activeElement !== t) t.value = k === "line" ? ($('[data-f="slogan"]').value || "") : (st.tt[k] || "");
+    });
+  }
+  root.querySelectorAll("[data-txr]").forEach(function (r) {
+    var k = r.dataset.txr, t = r.querySelector("input[type=text]"), c = r.querySelector("input[type=checkbox]");
+    c.addEventListener("change", function () { st.on[k] = c.checked; refresh(); });
+    t.addEventListener("input", function () {
+      if (k === "line") $('[data-f="slogan"]').value = t.value; else st.tt[k] = t.value.trim();
+      refresh();
+    });
+  });
   root.querySelectorAll('[data-g="mau"] button').forEach(function (b) { b.addEventListener("click", function () { st.mau = b.dataset.v; refresh(); }); });
   root.querySelectorAll('[data-g="nen"] button').forEach(function (b) { b.addEventListener("click", function () { st.nen = b.dataset.v; refresh(); }); });
   root.querySelectorAll('[data-g="tone"] button').forEach(function (b) { b.addEventListener("click", function () { st.tone = b.dataset.v; refresh(); }); });
