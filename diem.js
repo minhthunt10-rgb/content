@@ -124,7 +124,7 @@
     '<section class="dm-card"><div class="dm-sh"><span class="dm-num">4</span><div><h3>Kiểu ảnh</h3><p>Chọn một lần, trang nhớ cho các ảnh sau</p></div></div>' +
       '<div class="dm-opts">' +
         '<span>Mẫu nền</span><div><div class="dm-seg" data-g="nen"><button data-v="ombrexanh">Ombre chân ảnh</button><button data-v="haidau">Ombre trên + dưới</button><button data-v="kinhmo">Kính mờ</button></div></div>' +
-        '<span>Tên trung tâm</span><div><div class="dm-seg" data-g="pos"><button data-v="duoi">Ở dưới</button><button data-v="tren">Ở trên, cạnh logo</button></div></div>' +
+        '<span>Tên trung tâm</span><div><div class="dm-seg" data-g="pos"><button data-v="duoi">Ở dưới</button><button data-v="tren">Ở trên, cạnh logo</button><button data-v="chiduoi">Chỉ ombre dưới (bỏ đầu)</button></div></div>' +
         '<span>Màu ombre</span><div><div class="dm-seg" data-g="tone"><button data-v="xanh">Xanh lá nhạt</button><button data-v="cam">Cam nhạt</button></div></div>' +
         '<span>Khổ ảnh</span><div><div class="dm-seg" data-g="mau"><button data-v="doc">Dọc 4:5</button><button data-v="vuong">Vuông 1:1</button></div></div>' +
       '</div>' +
@@ -173,7 +173,7 @@
     var x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(photoSrc, -sw / 2, -sh / 2);
     photo = c;
   }
-  try { var sv = JSON.parse(localStorage.getItem(DKEY) || "null"); if (sv) { st.mau = sv.mau === "vuong" ? "vuong" : "doc"; if (sv.nen && /^(ombrexanh|haidau|kinhmo)$/.test(sv.nen)) st.nen = sv.nen; if (sv.tone === "cam") st.tone = "cam"; if (sv.pos === "tren") st.pos = "tren"; if (sv.lay) Object.keys(LAY0).forEach(function (k) { if (typeof sv.lay[k] === "number") st.lay[k] = sv.lay[k]; }); st.kieu = sv.kieu || st.kieu; st.f = sv.f || {}; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(DKEY) || "null"); if (sv) { st.mau = sv.mau === "vuong" ? "vuong" : "doc"; if (sv.nen && /^(ombrexanh|haidau|kinhmo)$/.test(sv.nen)) st.nen = sv.nen; if (sv.tone === "cam") st.tone = "cam"; if (sv.pos === "tren" || sv.pos === "chiduoi") st.pos = sv.pos; if (sv.lay) Object.keys(LAY0).forEach(function (k) { if (typeof sv.lay[k] === "number") st.lay[k] = sv.lay[k]; }); st.kieu = sv.kieu || st.kieu; st.f = sv.f || {}; } } catch (e) {}
   root.querySelectorAll("[data-f]").forEach(function (el) { if (st.f[el.dataset.f] != null) el.value = st.f[el.dataset.f]; });
   if (!st.f.thang) { $('[data-f="thang"]').value = "10"; }
 
@@ -372,7 +372,13 @@
     y -= o.s(50);
     if (!o.noBrand) {
       txt(TAG, x, y, "italic 600 " + o.s(19) + "px " + SERIF, o.c2, al); y -= o.s(34);
-      txt(BRAND, x, y, "700 " + o.s(36) + "px " + SERIF, o.c1, al); y -= o.s(44);
+      if (o.logo) {   // logo nhỏ ngay trước tên trung tâm
+        var bf = "700 " + o.s(36) + "px " + SERIF; cx.font = bf; var tw = cx.measureText(BRAND).width, lr2 = o.s(30), gap = o.s(14);
+        var x0 = al === "left" ? x : x - (2 * lr2 + gap + tw) / 2;
+        logoAt(x0 + lr2, y - o.s(12), lr2, o.ring, 2.5);
+        txt(BRAND, x0 + 2 * lr2 + gap, y, bf, o.c1, "left");
+      } else txt(BRAND, x, y, "700 " + o.s(36) + "px " + SERIF, o.c1, al);
+      y -= o.s(44);
     }
     if (I.line) {
       cx.font = fitFont(I.line, "italic 600 #px " + SERIF, W - 2 * (o.x || 80), o.s(24)); cx.fillStyle = o.accentText || o.accent; cx.textAlign = al; cx.fillText(I.line, x, y);
@@ -400,9 +406,10 @@
       coverPhoto(0, 0, W, H);
       var s = function (v) { return Math.round(v * (sq ? 0.9 : 1)); };
       var top = st.pos === "tren";
-      var fo = opt({ s: botS(s), pad: s(44), noBrand: top });
+      var only = st.pos === "chiduoi";
+      var fo = opt({ s: botS(s), pad: s(44), noBrand: top, logo: only });
       footBand(fo);
-      if (top) topBrand(sq, s); else corner(sq, ON_LIGHT.ring);
+      if (top) topBrand(sq, s); else if (!only) corner(sq, ON_LIGHT.ring);
       botShift(function () { footText(fo); });
     },
     // 2. Ombre trên + dưới: tên trung tâm ở trên, lời mời ở dưới
@@ -428,9 +435,9 @@
       shadow("rgba(40,70,30,.18)", 24, 6); cx.fillStyle = "#fff"; rr(px, py, pw, ph, 28); cx.fill(); noShadow();
       cx.save(); rr(px, py, pw, ph, 28); cx.clip(); coverPhoto(px, py, pw, ph, 22); cx.fillStyle = "rgba(" + LG + ",.82)"; cx.fillRect(px, py, pw, ph); cx.restore();
       cx.strokeStyle = ON_LIGHT.edge; cx.lineWidth = 1.5; rr(px, py, pw, ph, 28); cx.stroke();
-      if (!top) corner(sq, ON_LIGHT.ring);
+      if (!top && st.pos !== "chiduoi") corner(sq, ON_LIGHT.ring);
       cx.save(); rr(px, py, pw, ph, 28); cx.clip();
-      botShift(function () { footText(opt({ s: botS(s), pad: 40 + s(30) * L.bs / 100, align: "left", x: px + 36, noBrand: top })); });
+      botShift(function () { footText(opt({ s: botS(s), pad: 40 + s(30) * L.bs / 100, align: "left", x: px + 36, noBrand: top, logo: st.pos === "chiduoi" })); });
       cx.restore();
     }
   };
