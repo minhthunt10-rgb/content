@@ -8,7 +8,7 @@
   var W = 1080, H = 1350;
   var DKEY = "diem-draft";
   var TX0 = { brand: "Tiếng Anh Ms. Minh Thư", tag: "Đồng hành cùng các em học sinh học tốt tiếng Anh hơn mỗi ngày", cta1: "KIỂM TRA ĐẦU VÀO & HỌC THỬ MIỄN PHÍ", cta2: "Liên hệ Ms. Minh Thư · 0966.101.957" };
-  function TXR(k, lb) { return '<div class="dm-txr" data-txr="' + k + '"><label><input type="checkbox" checked>' + lb + '</label><input type="text" maxlength="90" placeholder="' + (k === "line" ? "Ví dụ: Lớp 9 · Kiểm tra giữa kì I" : TX0[k]) + '"></div>'; }
+  function TXR(k, lb) { return '<div class="dm-txr" data-txr="' + k + '"><label><input type="checkbox" checked>' + lb + '</label><input type="text" maxlength="90" placeholder="' + (k === "line" ? "Ví dụ: Lớp 9 · Kiểm tra giữa kì I" : TX0[k]) + '"><span class="dm-sp" title="Kéo để chỉnh khoảng cách giữa dòng này và dòng phía trên"><small>↕ Cách dòng trên</small><input type="range" min="-30" max="80" step="1" value="0"><b>0</b><button type="button" title="Về mặc định">↺</button></span></div>'; }
   var CTA = "Ba mẹ đang lo lắng về tiếng Anh của con, hoặc con đang mất gốc không biết bắt đầu từ đâu? Đăng ký test đầu vào + học thử miễn phí qua zalo hoặc ib cho Ms để xếp lịch.";
 
   var css = document.createElement("style");
@@ -43,12 +43,13 @@
     "#v-diem .dm-seg button:disabled{opacity:.4;cursor:not-allowed}" +
     "#v-diem .dm-opts{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;align-items:center}" +
     "#v-diem .dm-opts>span{font-size:13px;font-weight:600;color:var(--ink)}" +
-    "#v-diem .dm-txr{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:center;margin:0 0 8px}" +
+    "#v-diem .dm-txr{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;align-items:center;margin:0 0 10px}" +
+    "#v-diem .dm-sp{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding-left:26px}#v-diem .dm-sp small{font-size:11.5px;font-weight:700;color:#6b5d4f;white-space:nowrap}#v-diem .dm-sp input{flex:1;min-width:60px;margin:0;accent-color:#e8742f}#v-diem .dm-sp b{font-size:12px;min-width:24px;text-align:right;color:#a8501a}#v-diem .dm-sp button{font:inherit;font-size:13px;border:1px solid #e6dccd;background:#fff;border-radius:99px;width:24px;height:24px;padding:0;cursor:pointer;color:#6b5d4f}" +
     "#v-diem .dm-txr label{display:flex;gap:8px;align-items:center;margin:0;font-size:13px;font-weight:600;cursor:pointer}" +
     "#v-diem .dm-txr input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:#3f7a2c;flex:none}" +
     "#v-diem .dm-txr input[type=text]{margin:0}" +
     "#v-diem .dm-txr.off input[type=text]{opacity:.45}" +
-    "@media(max-width:520px){#v-diem .dm-txr{grid-template-columns:1fr;gap:4px}}" +
+    "@media(max-width:520px){#v-diem .dm-txr{grid-template-columns:1fr;gap:4px}#v-diem .dm-sp{padding-left:0}}" +
     "@media(max-width:520px){#v-diem .dm-opts{grid-template-columns:1fr}#v-diem .dm-opts>span{margin-top:6px}}" +
     "#v-diem .dm-tools{display:flex;flex-wrap:wrap;gap:6px}" +
     "#v-diem .dm-tools button{font:inherit;font-size:13px;font-weight:500;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;transition:all .15s}" +
@@ -172,7 +173,7 @@
   function phctl(hide) { root.querySelectorAll("[data-phctl]").forEach(function (el) { el.hidden = hide; }); var e = $("[data-phempty]"); if (e) e.hidden = !hide; }
   var cv = $("[data-cv]"), cx = cv.getContext("2d");
   var LAY0 = { ts: 100, ls: 100, tx: 0, ty: 0, bs: 100, bx: 0, by: 0, oh: 100, oht: 100, wm: 14 };
-  var st = { on: {}, tt: {}, lay: Object.assign({}, LAY0), pos: "duoi", tone: "xanh", nen: "ombrexanh", mau: "doc", kieu: "0", f: {}, capEdited: false };
+  var st = { on: {}, tt: {}, sp: {}, lay: Object.assign({}, LAY0), pos: "duoi", tone: "xanh", nen: "ombrexanh", mau: "doc", kieu: "0", f: {}, capEdited: false };
   var photo = null, photoSrc = null, rot = 0, logo = null, masks = [], boxes = [], boxOn = "", boxing = null, PT = null, maskOn = false, painting = null, hover = null, OFF = [];
   function offCv(i) { var c = OFF[i] || (OFF[i] = document.createElement("canvas")); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } var x = c.getContext("2d"); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = "source-over"; x.filter = "none"; x.clearRect(0, 0, W, H); return c; }
   function applyRot() {
@@ -183,11 +184,11 @@
     var x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(photoSrc, -sw / 2, -sh / 2);
     photo = c;
   }
-  try { var sv = JSON.parse(localStorage.getItem(DKEY) || "null"); if (sv) { st.mau = sv.mau === "vuong" ? "vuong" : "doc"; if (sv.nen && /^(ombrexanh|haidau|kinhmo)$/.test(sv.nen)) st.nen = sv.nen; if (sv.tone === "cam") st.tone = "cam"; if (sv.pos === "tren" || sv.pos === "chiduoi") st.pos = sv.pos; if (sv.lay) Object.keys(LAY0).forEach(function (k) { if (typeof sv.lay[k] === "number") st.lay[k] = sv.lay[k]; }); st.kieu = sv.kieu || st.kieu; st.f = sv.f || {}; if (sv.on) st.on = sv.on; if (sv.tt) st.tt = sv.tt; } } catch (e) {}
+  try { var sv = JSON.parse(localStorage.getItem(DKEY) || "null"); if (sv) { st.mau = sv.mau === "vuong" ? "vuong" : "doc"; if (sv.nen && /^(ombrexanh|haidau|kinhmo)$/.test(sv.nen)) st.nen = sv.nen; if (sv.tone === "cam") st.tone = "cam"; if (sv.pos === "tren" || sv.pos === "chiduoi") st.pos = sv.pos; if (sv.lay) Object.keys(LAY0).forEach(function (k) { if (typeof sv.lay[k] === "number") st.lay[k] = sv.lay[k]; }); st.kieu = sv.kieu || st.kieu; st.f = sv.f || {}; if (sv.on) st.on = sv.on; if (sv.tt) st.tt = sv.tt; if (sv.sp) st.sp = sv.sp; } } catch (e) {}
   root.querySelectorAll("[data-f]").forEach(function (el) { if (st.f[el.dataset.f] != null) el.value = st.f[el.dataset.f]; });
   if (!st.f.thang) { $('[data-f="thang"]').value = "10"; }
 
-  function saveDraft() { try { localStorage.setItem(DKEY, JSON.stringify({ lay: st.lay, nen: st.nen, tone: st.tone, pos: st.pos, mau: st.mau, kieu: st.kieu, f: st.f, on: st.on, tt: st.tt })); } catch (e) {} }
+  function saveDraft() { try { localStorage.setItem(DKEY, JSON.stringify({ lay: st.lay, nen: st.nen, tone: st.tone, pos: st.pos, mau: st.mau, kieu: st.kieu, f: st.f, on: st.on, tt: st.tt, sp: st.sp })); } catch (e) {} }
   function readF() { root.querySelectorAll("[data-f]").forEach(function (el) { st.f[el.dataset.f] = el.value.trim(); }); }
   function segSync() {
     root.querySelectorAll('[data-g="mau"] button').forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === st.mau); });
@@ -245,6 +246,7 @@
     BRAND = st.tt.brand || TX0.brand; TAG = st.tt.tag || TX0.tag; CTA1 = st.tt.cta1 || TX0.cta1; CTA2 = st.tt.cta2 || TX0.cta2;
   }
   function on(k) { return st.on[k] !== false; }
+  function gp(k) { return (st.sp && +st.sp[k]) || 0; }   // giãn dòng: khoảng cách thêm giữa dòng k và dòng phía trên
   var RED = "#D62828", SERIF = "Fraunces, Georgia, serif", SANS = "'Be Vietnam Pro', sans-serif";
   function ls(v) { if (cx.letterSpacing !== undefined) cx.letterSpacing = v + "px"; }
   function txt(t, x, y, font, color, align, sp) { cx.font = font; cx.fillStyle = color; cx.textAlign = align || "left"; ls(sp || 0); cx.fillText(t, x, y); ls(0); }
@@ -380,23 +382,23 @@
   // khối chữ chân ảnh: dòng chúc mừng, tên trung tâm, câu đồng hành, CTA, liên hệ (từ dưới lên)
   function footText(o) {
     var I = info(), y = H - o.pad, al = o.align || "center", x = al === "left" ? o.x : W / 2;
-    if (on("cta2")) { txt(CTA2, x, y, "500 " + o.s(19) + "px " + SANS, o.c3, al); y -= o.s(36); }
-    if (on("cta1")) { txt(CTA1, x, y - o.s(4), "800 " + o.s(22) + "px " + SANS, ON_LIGHT.cta, al, 1.5); y -= o.s(50); }
-    else if (on("cta2")) y -= o.s(14);
+    if (on("cta2")) { txt(CTA2, x, y, "500 " + o.s(19) + "px " + SANS, o.c3, al); y -= o.s(36 + gp("cta2")); }
+    if (on("cta1")) { txt(CTA1, x, y - o.s(4), "800 " + o.s(22) + "px " + SANS, ON_LIGHT.cta, al, 1.5); y -= o.s(50 + gp("cta1")); }
+    else if (on("cta2")) y -= o.s(14 + gp("cta2"));
     if (!o.noBrand) {
-      if (on("tag")) { txt(TAG, x, y, "italic 600 " + o.s(19) + "px " + SERIF, o.c2, al); y -= o.s(34); }
+      if (on("tag")) { txt(TAG, x, y, "italic 600 " + o.s(19) + "px " + SERIF, o.c2, al); y -= o.s(34 + gp("tag")); }
       if (!on("brand")) {}
       else if (o.logo) {   // logo nhỏ ngay trước tên trung tâm
         var bf = "700 " + o.s(36) + "px " + SERIF; cx.font = bf; var tw = cx.measureText(BRAND).width, lr2 = o.s(30), gap = o.s(14);
         var x0 = al === "left" ? x : x - (2 * lr2 + gap + tw) / 2;
         logoAt(x0 + lr2, y - o.s(12), lr2, o.ring, 2.5);
         txt(BRAND, x0 + 2 * lr2 + gap, y, bf, o.c1, "left");
-        y -= o.s(44);
-      } else { txt(BRAND, x, y, "700 " + o.s(36) + "px " + SERIF, o.c1, al); y -= o.s(44); }
+        y -= o.s(44 + gp("brand"));
+      } else { txt(BRAND, x, y, "700 " + o.s(36) + "px " + SERIF, o.c1, al); y -= o.s(44 + gp("brand")); }
     }
     if (I.line && on("line")) {
       cx.font = fitFont(I.line, "italic 600 #px " + SERIF, W - 2 * (o.x || 80), o.s(24)); cx.fillStyle = o.accentText || o.accent; cx.textAlign = al; cx.fillText(I.line, x, y);
-      y -= o.s(36);
+      y -= o.s(36 + gp("line"));
     }
     return y;
   }
@@ -412,7 +414,7 @@
     band(Math.max(36 + 2 * lr + L.ty, cy + s(40) * k) + 14, s(120) * L.oht / 100, true);
     corner(sq, ON_LIGHT.ring);
     if (on("brand")) txt(BRAND, tx, cy - 4 * k, "700 " + s(34) * k + "px " + SERIF, ON_LIGHT.c1);
-    if (on("tag")) txt(TAG, tx, cy - 4 * k + s(32) * k, "italic 600 " + s(18) * k + "px " + SERIF, ON_LIGHT.c2);
+    if (on("tag")) txt(TAG, tx, cy - 4 * k + (s(32) + s(gp("tag"))) * k, "italic 600 " + s(18) * k + "px " + SERIF, ON_LIGHT.c2);
   }
   var NEN = {
     // 1. Ombre ở chân ảnh
@@ -436,7 +438,7 @@
       footBand(fo);
       logoAt(W / 2 + L.tx, cy, lr, ON_LIGHT.ring, 3);
       if (on("brand")) txt(BRAND, W / 2 + L.tx, by, "700 " + s(36) * k + "px " + SERIF, ON_LIGHT.c1, "center");
-      if (on("tag")) txt(TAG, W / 2 + L.tx, by + s(34) * k, "italic 600 " + s(19) * k + "px " + SERIF, ON_LIGHT.c2, "center");
+      if (on("tag")) txt(TAG, W / 2 + L.tx, by + (s(34) + s(gp("tag"))) * k, "italic 600 " + s(19) * k + "px " + SERIF, ON_LIGHT.c2, "center");
       botShift(function () { footText(fo); });
     },
     // 3. Khung kính mờ ở chân ảnh, căn trái
@@ -445,7 +447,7 @@
       var s = function (v) { return Math.round(v * (sq ? 0.9 : 1)); }, I = info(), L = st.lay;
       var top = st.pos === "tren";
       if (top) topBrand(sq, s);
-      var ph = (s(262) - s(I.line && on("line") ? 0 : 36) - (top ? s(78) : s(on("brand") ? 0 : 44) + s(on("tag") ? 0 : 34)) - s(on("cta1") ? 0 : 36) - s(on("cta2") ? 0 : 36)) * L.bs / 100, py = H - 40 - ph + L.by, px = 40, pw = W - 80;
+      var ph = (s(262) - s(I.line && on("line") ? 0 : 36) - (top ? s(78) : s(on("brand") ? 0 : 44) + s(on("tag") ? 0 : 34)) - s(on("cta1") ? 0 : 36) - s(on("cta2") ? 0 : 36) + s((I.line && on("line") ? gp("line") : 0) + (top ? 0 : (on("brand") ? gp("brand") : 0) + (on("tag") ? gp("tag") : 0)) + (on("cta1") ? gp("cta1") : 0) + (on("cta2") ? gp("cta2") : 0))) * L.bs / 100, py = H - 40 - ph + L.by, px = 40, pw = W - 80;
       shadow("rgba(40,70,30,.18)", 24, 6); cx.fillStyle = "#fff"; rr(px, py, pw, ph, 28); cx.fill(); noShadow();
       cx.save(); rr(px, py, pw, ph, 28); cx.clip(); coverPhoto(px, py, pw, ph, 22); cx.fillStyle = "rgba(" + LG + ",.82)"; cx.fillRect(px, py, pw, ph); cx.restore();
       cx.strokeStyle = ON_LIGHT.edge; cx.lineWidth = 1.5; rr(px, py, pw, ph, 28); cx.stroke();
@@ -486,12 +488,15 @@
     root.querySelectorAll("[data-txr]").forEach(function (r) {
       var k = r.dataset.txr, t = r.querySelector("input[type=text]");
       r.querySelector("input[type=checkbox]").checked = on(k); r.classList.toggle("off", !on(k));
+      var rg = r.querySelector(".dm-sp input"); rg.value = gp(k); r.querySelector(".dm-sp b").textContent = (gp(k) > 0 ? "+" : "") + gp(k);
       if (document.activeElement !== t) t.value = k === "line" ? ($('[data-f="slogan"]').value || "") : (st.tt[k] || "");
     });
   }
   root.querySelectorAll("[data-txr]").forEach(function (r) {
     var k = r.dataset.txr, t = r.querySelector("input[type=text]"), c = r.querySelector("input[type=checkbox]");
     c.addEventListener("change", function () { st.on[k] = c.checked; refresh(); });
+    r.querySelector(".dm-sp input").addEventListener("input", function (e) { st.sp[k] = +e.target.value; refresh(); });
+    r.querySelector(".dm-sp button").addEventListener("click", function () { st.sp[k] = 0; refresh(); });
     t.addEventListener("input", function () {
       if (k === "line") $('[data-f="slogan"]').value = t.value; else st.tt[k] = t.value.trim();
       refresh();
