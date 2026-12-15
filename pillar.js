@@ -102,6 +102,53 @@
   .pl-hist li { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: #8f8577; } .pl-hist li span { flex: 1; text-decoration: line-through; }
   .pl-hist button { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid #d9cfe3; background: #fff; color: #6b5d4f; border-radius: 99px; padding: 2px 10px; cursor: pointer; }
   .pl-src { font-size: 12.5px; color: #8f8577; margin-top: 8px; }
+  /* Triển khai ý tưởng */
+  .pl-list li { display: flex; flex-direction: column; }
+  .pl-list .pl-idea { padding-bottom: 10px; flex: 1; border-radius: 14px 14px 0 0; border-bottom: 0; }
+  .pl-acts { display: flex; gap: 6px; align-items: center; padding: 8px 10px; background: #fff; border: 1.5px solid #f1ecf5; border-top: 1px dashed #eee4d6; border-radius: 0 0 14px 14px; }
+  .pl-list li:hover .pl-idea, .pl-list li:hover .pl-acts { border-color: var(--f); }
+  .pl-ck { position: static; }
+  .pl-go { font: inherit; font-size: 13px; font-weight: 800; border: 0; border-radius: 99px; padding: 6px 14px; background: var(--d); color: #fff; cursor: pointer; }
+  .pl-go:hover { filter: brightness(1.08); }
+  .pl-cp { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid #e6dccd; background: #fff; color: #6b5d4f; border-radius: 99px; padding: 4px 10px; cursor: pointer; }
+  .pl-acts .pl-ck { margin-left: auto; }
+  .pl-run { background: linear-gradient(180deg, #fff6ee, #fff 90px); border: 2px solid #f6c9a3; }
+  .pl-run h3 { display: flex; align-items: center; gap: 8px; } .pl-run h3 small { font-family: inherit; font-size: 12.5px; font-weight: 700; color: #8f8577; }
+  .pl-rg { font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: #8f8577; margin: 10px 0 6px; }
+  .pl-rg.late { color: #c2410c; } .pl-rg.td { color: #2f6b1f; }
+  .pl-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--d); border-radius: 12px; padding: 8px 10px; margin-bottom: 6px; }
+  .pl-dt { flex: none; min-width: 92px; text-align: center; border-radius: 10px; padding: 4px 8px; background: #f3f7ef; color: #2f6b1f; font-weight: 800; font-size: 13px; line-height: 1.25; }
+  .pl-dt small { display: block; font-size: 11.5px; font-weight: 700; opacity: .8; }
+  .pl-dt.late { background: #fde8dc; color: #b23c0c; } .pl-dt.td { background: #2f6b1f; color: #fff; } .pl-dt.none { background: #f4f0ea; color: #8f8577; }
+  .pl-rt { flex: 1; min-width: 200px; font-size: 14.5px; font-weight: 700; line-height: 1.35; }
+  .pl-rt small { display: block; font-size: 12px; font-weight: 600; color: #8f8577; margin-top: 2px; }
+  .pl-rb { display: flex; gap: 5px; flex-wrap: wrap; }
+  .pl-rb button { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid #e6dccd; background: #fff; color: #4f463a; border-radius: 99px; padding: 4px 10px; cursor: pointer; }
+  .pl-rb button:hover { border-color: var(--d); color: var(--d); }
+  .pl-rb button.x.sure { background: #c2410c; border-color: #c2410c; color: #fff; }
+  .pl-row.dn { opacity: .6; } .pl-row.dn .pl-rt { text-decoration: line-through; text-decoration-color: #2bb673; }
+  .pl-empty { font-size: 13.5px; color: #6b5d4f; background: #fff; border: 1.5px dashed #f6c9a3; border-radius: 12px; padding: 10px 12px; }
+  .pl-ldone summary { cursor: pointer; font-size: 13px; font-weight: 700; color: #2bb673; margin-top: 8px; }
+  .dp-box .modal-body { display: flex; flex-direction: column; gap: 10px; }
+  .dp-box label { font-size: 12.5px; font-weight: 800; color: #6b5d4f; }
+  .dp-box input[type=text] { font: inherit; font-size: 15px; font-weight: 700; padding: 9px 11px; border: 1.5px solid var(--line); border-radius: 10px; width: 100%; box-sizing: border-box; }
+  .dp-seg { display: flex; gap: 6px; } .dp-seg button { flex: 1; font: inherit; font-size: 13.5px; font-weight: 800; padding: 8px; border-radius: 10px; border: 1.5px solid var(--line); background: #fff; color: #6b5d4f; cursor: pointer; }
+  .dp-seg button[aria-pressed=true] { background: #2f6b1f; border-color: #2f6b1f; color: #fff; }
+  .dp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .dp-wk { grid-column: 1 / -1; font-size: 12px; font-weight: 800; color: #8f8577; margin-top: 4px; }
+  .dp-d { font: inherit; position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px 6px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; cursor: pointer; color: #2e2a22; }
+  .dp-d b { font-size: 12px; color: #8f8577; } .dp-d span { font-size: 15px; font-weight: 800; } .dp-d small { font-size: 11px; font-weight: 700; color: #8f8577; }
+  .dp-d:hover:not(:disabled) { border-color: #e8742f; background: #fff6ee; }
+  .dp-d.td { border-color: #2f6b1f; } .dp-d.td b { color: #2f6b1f; }
+  .dp-d.sg { border-color: #e8742f; background: #fff1e5; box-shadow: 0 0 0 2px #fbd3b4; }
+  .dp-d.sg::after { content: "Gợi ý"; position: absolute; top: -8px; right: -4px; font-size: 9.5px; font-weight: 800; background: #e8742f; color: #fff; border-radius: 99px; padding: 1px 6px; }
+  .dp-d.cur { background: #2f6b1f; border-color: #2f6b1f; color: #fff; } .dp-d.cur b, .dp-d.cur small { color: #e8f3df; }
+  .dp-d:disabled { opacity: .4; cursor: not-allowed; }
+  .dp-dots { display: flex; gap: 2px; } .dp-dots i { width: 6px; height: 6px; border-radius: 50%; background: #e6dccd; } .dp-dots i.on { background: #e8742f; }
+  .dp-tip { font-size: 12px; color: #8f8577; margin: -4px 0 0; }
+  .dp-later { font: inherit; font-size: 13px; font-weight: 700; padding: 8px; border-radius: 10px; border: 1.5px dashed #d9cfe3; background: #fff; color: #6b5d4f; cursor: pointer; }
+  .ds-flash { animation: dsfl 1.6s ease; } @keyframes dsfl { 0%, 60% { box-shadow: 0 0 0 4px #e8742f; } 100% { box-shadow: none; } }
+  @media (max-width: 560px) { .dp-days { grid-template-columns: repeat(4, 1fr); } .pl-dt { min-width: 80px; } }
   @media (max-width: 560px) { .pl-week { grid-template-columns: 1fr; gap: 5px; } .pl-day { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; align-items: center; padding: 7px 10px; text-align: left; gap: 6px; } .pl-day b { width: 64px; flex: none; display: flex; flex-direction: column; gap: 2px; } .pl-day .now { align-self: flex-start; } .pl-day i { width: auto; font-size: 12.5px; padding: 3px 9px; border-radius: 99px; } .pl-name { font-size: 26px; } }`;
   document.head.appendChild(st);
 
@@ -139,10 +186,105 @@
       if (dcol) (on ? dcol.doc(id).set(DONE[id]) : dcol.doc(id).delete()).catch(() => {});
       render(); return;
     }
-    const b = e.target.closest(".pl-idea"); if (!b) return;
-    const txt = b.dataset.hook, done = () => { b.classList.add("ok"); const t = document.createElement("div"); t.className = "nt-toast"; t.textContent = "Đã copy câu hook 📋"; document.body.appendChild(t); setTimeout(() => t.remove(), 1800); };
-    try { navigator.clipboard.writeText(txt).then(done, () => {}); } catch (err) {}
+    const cp = e.target.closest("[data-cp]");
+    if (cp) { copyText(cp.dataset.cp, cp.dataset.msg || "Đã chép câu hook 📋"); return; }
+    const go = e.target.closest("[data-go]") || e.target.closest(".pl-idea");
+    if (go) { const x = allIdeas(go.dataset.k || openK).find(i => i.id === (go.dataset.go || go.dataset.id)); if (x) picker({ idea: x, k: go.dataset.k || openK }); return; }
+    const rw = e.target.closest("[data-rw]");
+    if (rw) { rowAct(rw.dataset.rw, rw.dataset.a, rw); return; }
   });
+  function toast(msg) { const t = document.createElement("div"); t.className = "nt-toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+  function copyText(txt, msg) { try { navigator.clipboard.writeText(txt).then(() => toast(msg), () => toast("Máy chưa cho chép, cô bôi đen rồi chép tay nha")); } catch (err) {} }
+
+  // ===== TRIỂN KHAI Ý TƯỞNG: chọn ý → chọn kênh + ngày (1 chạm) → thành bài nháp trên Lịch đăng (db "mine") =====
+  let MINE = {}, POSTED = {}, mcol = null;
+  const BR = () => window.CH_BRIDGE || null;
+  const PMAP = { meo: "hocvien", tuvung: "hocvien", phuhuynh: "hocvien", lop: "brand", hocsinh: "brand", coban: "brand" };
+  const runList = () => Object.keys(MINE).filter(id => MINE[id] && MINE[id].idea).map(id => Object.assign({ id }, MINE[id]));
+  const usedIdea = () => { const s = {}; runList().forEach(r => { s[r.idea] = 1; }); return s; };
+  const isPosted = id => { const b = BR(); return !!POSTED[id] || !!(b && b.done && b.done()[id]); };
+  const WDS = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+  const dLbl = iso => { const d = new Date(iso + "T00:00:00Z"); return { wd: WDS[d.getUTCDay()], dm: iso.slice(8, 10) + "/" + iso.slice(5, 7) }; };
+  function draft(x, pl) {
+    const head = pl === "tiktok" ? "🎬 KỊCH BẢN NHÁP (sửa lại trước khi quay)" : "✍️ BÀI VIẾT NHÁP (sửa lại trước khi đăng)";
+    return [head, "", "🎯 Hook 3 giây đầu: " + x.hook, x.format ? "🎥 Cách làm: " + x.format : "", x.value ? "💡 Ý chính cho người xem: " + x.value : "", x.why ? "🔥 Vì sao hợp lúc này: " + x.why : "",
+      "📌 Kết: câu mời kiểm tra đầu vào cố định"].filter(Boolean).join("\n");
+  }
+  function picker(o) {   // o = {idea, k} để triển khai mới, hoặc {rid} để đổi ngày bài đã triển khai
+    const b = BR(), db = b && b.db && b.db();
+    if (!b || !db) { toast("Đăng nhập trang để lưu lịch nha"); return; }
+    if (!b.canWrite()) { toast("Tài khoản này chưa có quyền sửa Lịch đăng"); return; }
+    const old = o.rid ? MINE[o.rid] : null, x = o.idea || { hook: old.hook || old.title, format: old.iformat, value: old.value, why: old.why, id: old.idea };
+    let pl = old ? (old.platform || "tiktok") : "tiktok";
+    const t = b.today(), wd = (new Date(t + "T00:00:00Z").getUTCDay() + 6) % 7, mon = b.addDays(t, -wd);
+    const cnt = d => b.posts().filter(p => p.date === d && p.id !== o.rid).length;
+    const has = (d, plat) => b.posts().some(p => p.date === d && p.id !== o.rid && ((p.platform || (/Video/.test(p.format) ? "tiktok" : "fbzalo")) === plat));
+    const days = []; for (let i = 0; i < 14; i++) days.push(b.addDays(mon, i));
+    const sugg = () => days.filter(d => d >= t && cnt(d) < b.dayMax).sort((a, c) => (has(a, pl) - has(c, pl)) || (cnt(a) - cnt(c)) || a.localeCompare(c))[0] || "";
+    document.querySelectorAll("#dpModal").forEach(m => m.remove());
+    const ov = document.createElement("div"); ov.className = "modal"; ov.id = "dpModal";
+    ov.innerHTML = '<div class="modal-box dp-box"><div class="modal-top"><b>🚀 ' + (old ? "Đổi ngày triển khai" : "Triển khai ý tưởng") + '</b><button class="btn small" data-x>Đóng ✕</button></div><div class="modal-body">' +
+      '<div><label>Tiêu đề bài (sửa được)</label><input type="text" data-t value="' + esc(old ? old.title : x.hook) + '"></div>' +
+      '<div><label>Đăng ở đâu</label><div class="dp-seg"><button data-pl="tiktok">🎬 Video TikTok</button><button data-pl="fbzalo">✍️ Bài viết FB + Zalo</button></div></div>' +
+      '<div><label>Bấm 1 ngày là xong</label><div class="dp-days" data-days></div></div><p class="dp-tip">Chấm cam = số bài đã có trong ngày (tối đa ' + b.dayMax + '). Bài nháp có sẵn hook + cách quay, vào Lịch đăng bấm “✏️ Cần sửa” để viết tiếp.</p>' +
+      '<button class="dp-later" data-later>🗂️ Chưa chốt ngày, cất vào Backup trước</button></div></div>';
+    document.body.appendChild(ov);
+    const close = () => ov.remove();
+    ov.querySelectorAll("[data-x]").forEach(e => e.addEventListener("click", close));
+    ov.addEventListener("click", e => { if (e.target === ov) close(); });
+    const drawDays = () => {
+      ov.querySelectorAll("[data-pl]").forEach(e => e.setAttribute("aria-pressed", e.dataset.pl === pl));
+      const sg = sugg();
+      ov.querySelector("[data-days]").innerHTML = days.map((d, i) => {
+        const n = cnt(d), f = dLbl(d), past = d < t, full = n >= b.dayMax;
+        return (i % 7 === 0 ? '<div class="dp-wk">' + (i ? "Tuần sau" : "Tuần này") + '</div>' : "") +
+          '<button class="dp-d' + (d === t ? " td" : "") + (d === sg ? " sg" : "") + (old && old.date === d ? " cur" : "") + '" data-d="' + d + '"' + (past || full ? " disabled" : "") + ' title="' + (full ? "Đủ bài rồi" : past ? "Đã qua" : "Chọn ngày này") + '">' +
+          '<b>' + (d === t ? "Nay" : f.wd) + '</b><span>' + f.dm.slice(0, 2) + '</span><span class="dp-dots">' + Array.from({ length: b.dayMax }, (_, k) => '<i' + (k < n ? ' class="on"' : "") + '></i>').join("") + '</span></button>';
+      }).join("");
+    };
+    drawDays();
+    ov.querySelectorAll("[data-pl]").forEach(e => e.addEventListener("click", () => { pl = e.dataset.pl; drawDays(); }));
+    const save = async date => {
+      const title = ov.querySelector("[data-t]").value.trim() || x.hook;
+      const time = date ? (old && old.date === date && old.platform === pl ? old.time : b.freeTime(date, pl)) : "";
+      const id = o.rid || "m-" + Date.now().toString(36);
+      const base = old ? Object.assign({}, old) : { caption: draft(x, pl) + (pl !== "tiktok" && b.footer() ? "\n\n" + b.footer() : ""), idea: x.id, ik: o.k, hook: x.hook, iformat: x.format || "", value: x.value || "", why: x.why || "", at: new Date().toISOString() };
+      const data = Object.assign(base, { date, time, title, platform: pl, pillar: PMAP[base.ik] || "hocvien", format: pl === "tiktok" ? "Video nói" : "Bài viết" });
+      try {
+        await db.collection("mine").doc(id).set(data); MINE[id] = data; close(); render();
+        if (date) { const f = dLbl(date); toast("🚀 Đã xếp " + f.wd + " " + f.dm + " · " + time + " – xem ở mục Đang triển khai"); } else toast("🗂️ Đã cất vào Backup, kéo vào ngày nào cũng được");
+      } catch (er) { toast("Chưa lưu được, thử lại nhé"); }
+    };
+    ov.querySelector("[data-days]").addEventListener("click", e => { const d = e.target.closest("[data-d]"); if (d && !d.disabled) save(d.dataset.d); });
+    ov.querySelector("[data-later]").addEventListener("click", () => save(""));
+  }
+  async function rowAct(id, a, btn) {
+    const r = MINE[id], b = BR(); if (!r) return;
+    if (a === "cap") { copyText(r.caption || r.title, "Đã chép kịch bản nháp 📋"); return; }
+    if (a === "date") { picker({ rid: id }); return; }
+    if (a === "cal") { if (b && b.goDay && r.date) b.goDay(r.date); return; }
+    if (a === "open") { if (b && b.openPost) b.openPost(id); return; }
+    if (a === "del") {
+      if (!btn.classList.contains("sure")) { btn.classList.add("sure"); btn.textContent = "Bấm lần nữa để bỏ"; setTimeout(() => { btn.classList.remove("sure"); btn.textContent = "✕ Bỏ"; }, 2500); return; }
+      try { await b.db().collection("mine").doc(id).delete(); delete MINE[id]; render(); toast("Đã bỏ, ý tưởng quay lại kho"); } catch (e) { toast("Chưa xóa được, thử lại nhé"); }
+    }
+  }
+  function runPanel() {
+    const L = runList(), b = BR(); if (!b || !b.db || !b.db()) return "";
+    const t = b.today(), live = L.filter(r => !isPosted(r.id)), dn = L.filter(r => isPosted(r.id)).sort((a, c) => (c.date || "").localeCompare(a.date || ""));
+    const late = live.filter(r => r.date && r.date < t), td = live.filter(r => r.date === t), up = live.filter(r => r.date > t), none = live.filter(r => !r.date);
+    const by2 = (a, c) => (a.date + a.time).localeCompare(c.date + c.time);
+    const row = (r, cls) => { const p = by(r.ik) || P[0], f = r.date ? dLbl(r.date) : null;
+      return '<div class="pl-row' + (cls === "dn" ? " dn" : "") + '" style="--d:' + p.d + '"><div class="pl-dt ' + (cls || "") + '">' + (f ? (cls === "td" ? "Hôm nay" : f.wd + " " + f.dm) + '<small>' + (r.time || "") + '</small>' : "Chưa xếp<small>Backup</small>") + '</div>' +
+        '<div class="pl-rt">' + p.ic + " " + esc(r.title) + '<small>' + (r.platform === "tiktok" ? "🎬 Video TikTok" : "✍️ Bài viết FB + Zalo") + " · " + esc(p.n) + (cls === "late" ? " · trễ " + Math.round((Date.parse(t) - Date.parse(r.date)) / 864e5) + " ngày" : "") + '</small></div>' +
+        '<div class="pl-rb">' + (cls === "dn" ? "" : '<button data-rw="' + r.id + '" data-a="cap">📋 Chép nháp</button><button data-rw="' + r.id + '" data-a="date">📅 Đổi ngày</button>') +
+        (r.date ? '<button data-rw="' + r.id + '" data-a="cal">🗓️ Xem trên lịch</button>' : "") + (cls === "dn" ? "" : '<button class="x" data-rw="' + r.id + '" data-a="del">✕ Bỏ</button>') + '</div></div>'; };
+    const grp = (lbl, cls, arr) => arr.length ? '<div class="pl-rg ' + cls + '">' + lbl + " (" + arr.length + ')</div>' + arr.sort(by2).map(r => row(r, cls)).join("") : "";
+    return '<div class="pl-sec pl-run"><h3>🚀 Đang triển khai <small>' + (live.length ? live.length + " bài đang làm" : "") + '</small></h3>' +
+      (live.length ? grp("⚠️ Trễ hạn", "late", late) + grp("📍 Hôm nay", "td", td) + grp("📆 Sắp tới", "", up) + grp("🗂️ Chưa xếp ngày", "none", none)
+        : '<div class="pl-empty">Mở một trụ cột bên dưới → bấm <b>🚀 Triển khai</b> ở ý thích → bấm 1 ngày. Ý đó thành bài nháp trên Lịch đăng và hiện ở đây.</div>') +
+      (dn.length ? '<details class="pl-ldone"><summary>✓ Đã đăng (' + dn.length + ')</summary>' + dn.slice(0, 15).map(r => row(r, "dn")).join("") + '</details>' : "") + '</div>';
+  }
   box.addEventListener("pointerleave", () => hover(null));
 
 
@@ -156,17 +298,19 @@
     const p = by(k), base = ((window.PILLAR_IDEAS && window.PILLAR_IDEAS[k]) || p.ideas.map(x => [x, ""])).map(([h, f]) => ({ id: iid(k, h), hook: h, format: f, base: true }));
     return pool.concat(base);
   }
-  const openIdeas = k => allIdeas(k).filter(x => !DONE[x.id]).slice(0, SHOW);
+  const openIdeas = k => { const u = usedIdea(); return allIdeas(k).filter(x => !DONE[x.id] && !u[x.id]).slice(0, SHOW); };
+  const runCount = k => runList().filter(r => r.ik === k && !isPosted(r.id)).length;
   const doneIdeas = k => Object.keys(DONE).filter(id => DONE[id] && (DONE[id].k === k || id.indexOf(k + "_") === 0)).map(id => ({ id, hook: DONE[id].hook || (POOL[id] && POOL[id].hook) || (allIdeas(k).find(x => x.id === id) || {}).hook || "", at: DONE[id].at || "" })).filter(x => x.hook).sort((a, b) => b.at.localeCompare(a.at));
   function panel() {
     if (!openK) return "";
     const p = by(openK), L = openIdeas(p.k), D = doneIdeas(p.k), wk = L.find(x => x.week) ? L.find(x => x.week).week : "";
     return '<div class="pl-panel" style="--c:' + p.c + ';--d:' + p.d + ';--f:' + p.f + '"><div class="pl-ph"><span class="pl-ic">' + p.ic + '</span><b>' + esc(p.n) + ' · đã viết ' + D.length + ' ý</b>' +
       '<button data-open="' + p.k + '" aria-label="Đóng">✕</button></div>' +
-      '<div class="pl-tip">Bấm vào một ý để copy câu hook. Viết xong bấm “Đã viết?”, ý đó tự cất đi và ý mới trong kho hiện lên.</div><ol class="pl-list">' +
-      (L.length ? L.map((x, i) => '<li><button class="pl-idea" data-hook="' + esc(x.hook) + '"><i>' + (i + 1) + '</i><span><b>' + esc(x.hook) + '</b>' + (x.week && !x.base ? '<span class="pl-newtag">Mới · ' + esc(x.week) + '</span>' : "") +
+      '<div class="pl-tip">Thích ý nào bấm <b>🚀 Triển khai</b> → chọn kênh + bấm 1 ngày: ý thành bài nháp trên Lịch đăng, nằm ở mục “Đang triển khai” phía trên và ý mới hiện lên thay chỗ.</div><ol class="pl-list">' +
+      (L.length ? L.map((x, i) => '<li><button class="pl-idea" data-id="' + x.id + '" data-k="' + p.k + '" title="Bấm để triển khai ý này"><i>' + (i + 1) + '</i><span><b>' + esc(x.hook) + '</b>' + (x.week && !x.base ? '<span class="pl-newtag">Mới · ' + esc(x.week) + '</span>' : "") +
           (x.format ? '<em>🎬 ' + esc(x.format) + '</em>' : "") + (x.why ? '<span class="pl-why"><b>🔥 Vì sao hợp trend:</b> ' + esc(x.why) + '</span>' : "") + (x.value ? '<span class="pl-val"><b>🎁 Người xem nhận được:</b> ' + esc(x.value) + '</span>' : "") + '</span></button>' +
-          '<button class="pl-ck" data-ck="' + x.id + '" data-k="' + p.k + '" data-h="' + esc(x.hook) + '" title="Đánh dấu đã viết">Đã viết?</button></li>').join("")
+          '<div class="pl-acts"><button class="pl-go" data-go="' + x.id + '" data-k="' + p.k + '">🚀 Triển khai</button><button class="pl-cp" data-cp="' + esc(x.hook) + '">📋 Chép hook</button>' +
+          '<button class="pl-ck" data-ck="' + x.id + '" data-k="' + p.k + '" data-h="' + esc(x.hook) + '" title="Đã tự làm ở chỗ khác thì bấm để cất ý này">Đã làm rồi</button></div></li>').join("")
         : '<li class="pl-src">Kho ý của nhóm này đã dùng hết, thứ 2 tới Claude bổ sung ý mới nha.</li>') + '</ol>' +
       (D.length ? '<details class="pl-hist"><summary>✓ Ý đã viết (' + D.length + ')</summary><ul>' + D.map(x => '<li><span>' + esc(x.hook) + '</span><button data-ck="' + x.id + '" data-k="' + p.k + '">Bỏ đánh dấu</button></li>').join("") + '</ul></details>' : "") +
       '<div class="pl-src">' + (wk ? "Kho ý tuần " + esc(wk) + ", Claude nghiên cứu trend mỗi sáng thứ 2." : "Claude nghiên cứu trend và bổ sung ý mới mỗi sáng thứ 2.") + '</div></div>';
@@ -182,10 +326,11 @@
       '<div class="pl-sec"><h3>✨ Hình tượng muốn người xem nhớ</h3><ul class="pl-traits">' +
         ["[Ví dụ: Cô giáo gần gũi, giải thích dễ hiểu.]", "[Ví dụ: Bám sát chương trình và đề kiểm tra trên trường.]", "[Ví dụ: Quan tâm tới tiến bộ thật của từng bạn.]"].map(x => '<li>' + esc(x) + '</li>').join("") +
         '</ul><div class="pl-note">💡 Sửa các dòng trong [ngoặc vuông] ở file pillar.js cho đúng với bạn.</div></div>' +
+      runPanel() +
       '<div class="pl-sec"><div class="pl-h"><h3>🧱 6 trụ cột nội dung</h3></div><div class="pl-grid">' +
         P.map(p => '<div class="pl-card" style="--c:' + p.c + ';--d:' + p.d + ';--f:' + p.f + '"><div class="pl-top"><span class="pl-ic">' + p.ic + '</span><b>' + esc(p.n) + '</b><span class="pl-pct">' + p.pct + '%</span></div>' +
           '<div class="pl-bar"><i style="width:' + (p.pct * 4) + '%"></i></div><p class="pl-say">' + esc(p.say) + '</p>' +
-          '<button class="pl-doc' + (openK === p.k ? " on" : "") + '" data-open="' + p.k + '">' + (openK === p.k ? "▾ Đang xem ý tưởng" : (() => { const L = openIdeas(p.k), n = doneIdeas(p.k).length, nw = L.filter(x => !x.base).length; return "💡 Xem " + L.length + " ý tưởng" + (nw ? " · " + nw + " ý mới" : "") + (n ? " · đã viết " + n : ""); })()) + '</button></div>').join("") +
+          '<button class="pl-doc' + (openK === p.k ? " on" : "") + '" data-open="' + p.k + '">' + (openK === p.k ? "▾ Đang xem ý tưởng" : (() => { const L = openIdeas(p.k), n = doneIdeas(p.k).length, nw = L.filter(x => !x.base).length; const r = runCount(p.k); return "💡 Xem " + L.length + " ý tưởng" + (nw ? " · " + nw + " ý mới" : "") + (r ? " · 🚀 " + r + " đang làm" : "") + (n ? " · đã làm " + n : ""); })()) + '</button></div>').join("") +
       '</div>' + panel() + '</div>';
   }
   render();
@@ -193,6 +338,10 @@
     window.claude.use("db").then(db => {
       if (!db) return;
       const c = db.collection("ideadone");
+      const snapMap = qs => { const m = {}; qs.docs.forEach(d => { if (d.exists) m[d.id] = d.data(); }); return m; };
+      const busy = () => document.getElementById("dpModal");   // đang mở bảng chọn ngày thì chưa vẽ lại
+      db.collection("mine").onSnapshot(qs => { MINE = snapMap(qs); if (!busy()) render(); }, () => {});
+      db.collection("posted").onSnapshot(qs => { const m = snapMap(qs), o = {}; Object.keys(m).forEach(k => { if (m[k] && m[k].done) o[k] = true; }); POSTED = o; if (!busy()) render(); }, () => {});
       db.collection("ideapool").onSnapshot(qs => { const m = {}; qs.docs.forEach(d => { if (d.exists) m[d.id] = d.data(); }); POOL = m; render(); }, () => {});
       c.onSnapshot(qs => { const m = {}; qs.docs.forEach(d => { if (d.exists) m[d.id] = d.data(); }); dcol = c; DONE = m; try { localStorage.setItem("tpl-ideadone", JSON.stringify(DONE)); } catch (err) {} if (openK) render(); }, () => {});
     }).catch(() => {});
