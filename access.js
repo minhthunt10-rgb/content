@@ -14,7 +14,8 @@
     ["tieuchi", "Tiêu chí", "Hướng dẫn làm bài, video, đăng bài"],
     ["pillar", "Định hướng", ""],
     ["diem", "Điểm HS", "Có điểm của học sinh"],
-    ["chiso", "Chỉ số tuần", "Số liệu marketing mỗi tuần"]
+    ["chiso", "Chỉ số tuần", "Số liệu marketing mỗi tuần"],
+    ["khovideo", "Kho video", ""]
   ];
   var DEFAULT_VIEWER = ["today", "tieuchi"];
   var state = { role: "loading", views: DEFAULT_VIEWER.slice(), preview: false, cfgReady: false, perms: {} };
@@ -337,6 +338,7 @@
         card.appendChild(h);
         var cur = Object.assign({}, a.ct || {});
         ALL.forEach(function (v) {
+          if (v[0] === "khovideo") return;   // máy chủ chưa có quyền này: chỉ cô thấy tab Kho video
           var row = document.createElement("div"); row.className = "acc-perm";
           var nm = document.createElement("span"); nm.textContent = v[1]; if (v[2]) nm.title = v[2]; row.appendChild(nm);
           var seg = document.createElement("div"); seg.className = "acc-seg";

@@ -955,6 +955,10 @@ nav.tabs button:hover { color: var(--ink); background: var(--bg); }
 nav.tabs button[aria-selected="true"] { background: var(--g1); color: #fff; box-shadow: 0 6px 14px -8px rgba(63,110,42,.8); }
 nav.tabs button img { width: 20px; height: 20px; }
 nav.tabs button[aria-selected="true"] img { transform: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.15)); }
+/* 10 tab: thiếu chỗ thì xuống dòng, không đè chữ */
+nav.tabs { flex-wrap: wrap; overflow: visible; row-gap: 0; }
+nav.tabs button { flex: 1 0 auto; padding-inline: 10px; }
+@media (max-width: 700px) { nav.tabs button { flex: 1 0 18%; padding: 5px 2px; margin-block: 2px; font-size: 12px; white-space: nowrap; } }
 .tbadge { top: -4px; right: 2px; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
 
 /* chữ */
@@ -1051,6 +1055,7 @@ section.view:not(#v-today):not(#v-diem):not(#v-backup) { max-width: 980px; width
     <button role="tab" data-view="todo" aria-selected="false"><img src="assets/ui/memo.svg" alt="">To-do</button>
     <button role="tab" data-view="notes" aria-selected="false"><img src="assets/ui/writing_hand.svg" alt="">Ghi chú</button>
     <button role="tab" data-view="tiktok" aria-selected="false"><img src="assets/ui/clapper_board.svg" alt="">TikTok</button>
+    <button role="tab" data-view="khovideo" aria-selected="false"><img src="assets/ui/video_camera.svg" alt="">Kho video</button>
     <button role="tab" data-view="pillar" aria-selected="false"><img src="assets/ui/star.svg" alt="">Định hướng</button>
     <button role="tab" data-view="diem" aria-selected="false"><img src="assets/ui/graduation_cap.svg" alt="">Điểm HS</button>
   </nav>
@@ -1091,6 +1096,7 @@ section.view:not(#v-today):not(#v-diem):not(#v-backup) { max-width: 980px; width
   </section>
 
   <section class="view" id="v-diem" hidden></section>
+  <section class="view" id="v-khovideo" hidden></section>
 
   <section class="view" id="v-backup" hidden>
     <h2>Kho bài dự phòng</h2>
@@ -1453,8 +1459,8 @@ section.view:not(#v-today):not(#v-diem):not(#v-backup) { max-width: 980px; width
   }
 
   // ---------- tabs ----------
-  const VIEWS = ["planner", "today", "backup", "todo", "notes", "tiktok", "pillar", "guide", "diem"];
-  const ALL_VIEWS = ["planner", "today", "media", "backup", "todo", "notes", "tiktok", "pillar", "plan", "strategy", "guide", "diem"];
+  const VIEWS = ["planner", "today", "backup", "todo", "notes", "tiktok", "pillar", "guide", "diem", "khovideo"];
+  const ALL_VIEWS = ["planner", "today", "media", "backup", "todo", "notes", "tiktok", "pillar", "plan", "strategy", "guide", "diem", "khovideo"];
   // Nút "Quay lại": nhớ các bước cô đã đi (đổi tab, mở ngày khác, mở bảng kế hoạch) để lùi lại từng bước
   var NAV = [], navView = null, navDay = null, restoring = false, useHist = false;
   function navPush(st) {
@@ -3270,6 +3276,8 @@ section.view:not(#v-today):not(#v-diem):not(#v-backup) { max-width: 980px; width
 <script src="vteam.js?v=1793920000"></script>
 <script src="tiktok.js?v=1793800000"></script>
 <script src="diem.js?v=1796730000"></script>
-<script src="access.js?v=3"></script>
+<script src="kho-video-data.js?v=1798420000"></script>
+<script src="kho-video.js?v=1798420000"></script>
+<script src="access.js?v=4"></script>
 
 </body></html>
