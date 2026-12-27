@@ -1,5 +1,5 @@
 // Tab "Kho video": video nào đã đăng / chưa đăng, theo mục nội dung và theo tuần (7 video/tuần).
-// Danh sách: kho-video-data.js (tạo từ thư mục KHO VIDEO ĐĂNG trên máy). Trạng thái: db "khovideo/{mã}" = {tiktok:{d},fb:{d},zalo:{d},ra,duyet}.
+// Danh sách: kho-video-data.js (tạo từ thư mục 3. HỌC LÀM VIDEO trên máy). Trạng thái: db "khovideo/{mã}" = {tiktok:{d},fb:{d},zalo:{d},ra,duyet}.
 (function () {
   "use strict";
   var K = window.KHO_VIDEO, root = document.getElementById("v-khovideo"), B = window.CH_BRIDGE;
@@ -31,6 +31,7 @@
     "#v-khovideo .kv-s{font-size:13px;color:var(--muted);margin-top:2px}#v-khovideo .kv-s.w{color:var(--br)}#v-khovideo .kv-s.ok{color:var(--g)}" +
     "#v-khovideo .kv-a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}" +
     "#v-khovideo .kv-c{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:7px 11px;font-size:13px;min-height:36px}" +
+    "#v-khovideo a.kv-c{display:inline-flex;align-items:center;text-decoration:none;box-sizing:border-box}" +
     "#v-khovideo .kv-c.on{background:var(--gs);border-color:var(--g);color:var(--g);font-weight:700}" +
     "#v-khovideo .kv-c.go{background:var(--br-bg);border-color:var(--br);color:var(--br);font-weight:600}" +
     "#v-khovideo .kv-r.no{opacity:.62}" +
@@ -59,7 +60,7 @@
   }
   function hang(v) {
     var l = loai(v), x = s(v), note, cls = "";
-    if (l === "chualam") note = "Chưa dựng xong";
+    if (l === "chualam") note = v.cho === 1 ? "Đã lồng tiếng, chờ Ms duyệt" : v.cho === 2 ? "Đã có hình, chưa lồng tiếng" : "Chưa dựng hình";
     else if (l === "ra") { note = "Cần rà: đã đăng kênh nào thì bấm kênh đó, rồi bấm “Rà xong”"; cls = "w"; }
     else if (l === "chua") note = "Chưa đăng kênh nào";
     else if (l === "thieu") { note = "Còn thiếu: " + CH.filter(function (c) { return !x[c[0]]; }).map(function (c) { return c[1]; }).join(", "); cls = "w"; }
@@ -69,6 +70,7 @@
       h += '<div class="kv-a">' + CH.map(function (c) { var o = x[c[0]]; return '<button type="button" class="kv-c' + (o ? " on" : "") + '" data-k="' + c[0] + '">' + c[1] + (o ? " ✓ " + dm(o.d) : "") + "</button>"; }).join("");
       if (l === "ra") h += '<button type="button" class="kv-c go" data-x="ra">Rà xong</button>';
       h += '<button type="button" class="kv-c' + (duyet(v) ? "" : " go") + '" data-x="duyet">' + (duyet(v) ? "Đã duyệt" : "Chờ duyệt") + "</button>";
+      if (v.dr) h += '<a class="kv-c" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(v.dr) + '/view">Mở video</a>';
       if (v.cap) h += '<button type="button" class="kv-c" data-x="cap">Chép caption</button>';
       h += "</div>";
       if (mo && mo.ma === v.ma && x[mo.k]) h += '<div class="kv-ed">Ngày đăng ' + CH.filter(function (c) { return c[0] === mo.k; })[0][1] + ' <input type="date" value="' + esc(x[mo.k].d) + '" aria-label="Ngày đăng"><button type="button" class="kv-c" data-x="bo">Bỏ đánh dấu</button><button type="button" class="kv-c" data-x="dong">Đóng</button></div>';
@@ -78,7 +80,7 @@
   function ve() {
     var trongMuc = K.ds.filter(function (v) { return muc === "all" || v.muc === muc; }), n = {};
     trongMuc.forEach(function (v) { var l = loai(v); n[l] = (n[l] || 0) + 1; });
-    var T = [["all", "Tất cả video", trongMuc.length], ["ra", "Cần Ms rà lại", n.ra], ["chua", "Chưa đăng", n.chua], ["thieu", "Còn thiếu kênh", n.thieu], ["du", "Đăng đủ 3 kênh", n.du], ["chualam", "Chưa dựng xong", n.chualam]];
+    var T = [["all", "Tất cả video", trongMuc.length], ["ra", "Cần Ms rà lại", n.ra], ["chua", "Chưa đăng", n.chua], ["thieu", "Còn thiếu kênh", n.thieu], ["du", "Đăng đủ 3 kênh", n.du], ["chualam", "Chưa hoàn thiện", n.chualam]];
     root.querySelector(".kv-tiles").innerHTML = T.map(function (t) { return '<button type="button" class="kv-tile" data-loc="' + t[0] + '" aria-pressed="' + (loc === t[0]) + '"><b>' + (t[2] || 0) + "</b><span>" + t[1] + "</span></button>"; }).join("");
     root.querySelector(".kv-mucs").innerHTML = [{ id: "all", ten: "Tất cả mục" }].concat(K.muc).map(function (m, i) { return '<button type="button" class="kv-pill" data-muc="' + m.id + '" aria-pressed="' + (muc === m.id) + '">' + (i ? i + ". " : "") + m.ten + "</button>"; }).join("");
     var tim = q.trim().toLowerCase(), h = "";
@@ -96,7 +98,7 @@
     });
     root.querySelector(".kv-list").innerHTML = h || '<div class="kv-0">Không có video nào khớp.</div>';
   }
-  root.innerHTML = '<h2>Kho video</h2><p class="kv-sub">Đăng xong kênh nào thì bấm kênh đó, ngày đăng tự ghi. Mã video (TV-01, CS-01…) trùng với tên file trong thư mục KHO VIDEO ĐĂNG trên máy.</p>' +
+  root.innerHTML = '<h2>Kho video</h2><p class="kv-sub">Đăng xong kênh nào thì bấm kênh đó, ngày đăng tự ghi. Mã video (TV-01, CS-01…) trùng với tên file trong thư mục 3. HỌC LÀM VIDEO trên máy.</p>' +
     '<div class="kv-tiles"></div><div class="kv-bar kv-mucs"></div><div class="kv-bar"><input class="kv-q" type="search" placeholder="Tìm theo tên hoặc mã video" aria-label="Tìm video"></div><div class="kv-list"></div>';
   ve();
   root.querySelector(".kv-q").addEventListener("input", function (e) { q = e.target.value; ve(); });
