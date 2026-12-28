@@ -1,5 +1,5 @@
 // Tab "Kho video": video nào đã đăng / chưa đăng, theo mục nội dung và theo tuần (7 video/tuần).
-// Danh sách: kho-video-data.js (tạo từ thư mục 3. HỌC LÀM VIDEO trên máy). Trạng thái: db "khovideo/{mã}" = {tiktok:{d},fb:{d},zalo:{d},hen:{tiktok|fb|zalo:"YYYY-MM-DDTHH:MM"},ra,duyet}.
+// Danh sách: kho-video-data.js (tạo từ thư mục 3. HỌC LÀM VIDEO trên máy). Trạng thái: db "khovideo/{mã}" = {tiktok:{d},fb:{d},zalo:{d},hen:{tiktok|fb|zalo:"YYYY-MM-DDTHH:MM"},duyet}. (Trường "ra" cũ không còn dùng.)
 (function () {
   "use strict";
   var K = window.KHO_VIDEO, root = document.getElementById("v-khovideo"), B = window.CH_BRIDGE;
@@ -27,7 +27,7 @@
     "#v-khovideo .kv-m{font-family:var(--display);font-size:20px;font-weight:600;margin:20px 0 8px;color:var(--ink)}" +
     "#v-khovideo .kv-w{background:var(--surface);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}" +
     "#v-khovideo .kv-wh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 16px;background:var(--gs);font-size:14px}#v-khovideo .kv-wh b{color:var(--g)}" +
-    "#v-khovideo .kv-r{display:grid;grid-template-columns:62px minmax(0,1fr) minmax(0,470px);gap:6px 12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}" +
+    "#v-khovideo .kv-r{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line)}" +
     "#v-khovideo .kv-ma{font-weight:700;font-size:14px;color:var(--br)}#v-khovideo .kv-t{font-size:15px;font-weight:600;line-height:1.4}" +
     "#v-khovideo .kv-s{font-size:13px;color:var(--muted);margin-top:2px}#v-khovideo .kv-s.w{color:var(--br)}#v-khovideo .kv-s.ok{color:var(--g)}" +
     "#v-khovideo .kv-a{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}" +
@@ -47,34 +47,42 @@
     "#v-khovideo .kv-ps+.kv-ps{margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}" +
     "#v-khovideo .kv-mt{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:12px;color:var(--muted)}" +
     "#v-khovideo .kv-wh .kv-ong{flex:1 1 160px;max-width:340px;align-self:center}" +
+    "#v-khovideo .kv-a{flex-wrap:nowrap;align-items:center;gap:10px}" +
+    "#v-khovideo .kv-l{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;margin-top:2px;font-size:13px;color:var(--muted)}#v-khovideo .kv-l .w{color:var(--br)}#v-khovideo .kv-l .h{color:var(--kvh);font-weight:600}#v-khovideo .kv-l .ok{color:var(--g);font-weight:600}" +
+    "#v-khovideo .kv-l a,#v-khovideo .kv-l button{background:none;border:0;padding:5px 0;color:var(--g);font-size:13px;font-weight:600;text-decoration:underline;text-underline-offset:3px}" +
+    "#v-khovideo .kv-seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}#v-khovideo .kv-seg button{border:0;border-left:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px;padding:0 11px;min-height:38px;white-space:nowrap}#v-khovideo .kv-seg button:first-child{border-left:0}" +
+    "#v-khovideo .kv-seg .on{background:var(--gs);color:var(--g);font-weight:700}#v-khovideo .kv-seg .hen{background:var(--kvh-bg);color:var(--kvh);font-weight:600}#v-khovideo .kv-seg .ca{color:var(--muted)}" +
+    "#v-khovideo .kv-go{border:1px solid var(--g);background:var(--g);color:#fff;font-size:13px;font-weight:700;border-radius:10px;min-height:38px;width:88px;padding:0 8px}#v-khovideo .kv-go.n{background:transparent;color:var(--g)}#v-khovideo .kv-go.x{visibility:hidden}" +
+    "#v-khovideo .kv-ht{position:fixed;left:50%;bottom:78px;transform:translateX(-50%);z-index:60;display:flex;gap:14px;align-items:center;background:#2b2420;color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box}#v-khovideo .kv-ht[hidden]{display:none}#v-khovideo .kv-ht button{background:none;border:0;color:#ffd08a;font-weight:700;text-decoration:underline;padding:4px;white-space:nowrap}" +
     "#v-khovideo .kv-r.no{opacity:.62}" +
     "#v-khovideo .kv-ed{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px}" +
     "#v-khovideo .kv-ed input{font:inherit;font-size:16px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}" +
     "#v-khovideo .kv-0{padding:22px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:16px}" +
-    "@media(max-width:700px){#v-khovideo .kv-r{grid-template-columns:52px minmax(0,1fr)}#v-khovideo .kv-a{grid-column:1/-1;justify-content:flex-start}#v-khovideo .kv-mt{flex-wrap:wrap}#v-khovideo .kv-tiles{grid-template-columns:1fr 1fr}}";
+    "@media(max-width:700px){#v-khovideo .kv-r{grid-template-columns:52px minmax(0,1fr)}#v-khovideo .kv-a{grid-column:1/-1;gap:8px}#v-khovideo .kv-seg{flex:1}#v-khovideo .kv-seg button{flex:1 1 auto;padding:0 6px;min-height:44px}#v-khovideo .kv-go{min-height:44px;width:78px}#v-khovideo .kv-go.x{display:none}#v-khovideo .kv-tiles{grid-template-columns:1fr 1fr}}";
   document.head.appendChild(css);
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
   function s(v) { return ST[v.ma] || {}; }
   function dem(v) { return CH.filter(function (c) { return s(v)[c[0]]; }).length; }
   function duyet(v) { var d = s(v).duyet; return d === undefined ? !!v.duyet : !!d; }
-  // chualam | ra (video cũ, chưa biết đã đăng chưa) | chua | thieu | du
-  function loai(v) {
-    if (!v.co) return "chualam";
-    var n = dem(v);
-    if (v.cu && !s(v).ra && n < CH.length) return "ra"; return !n ? "chua" : n < CH.length ? "thieu" : "du";
+  // giờ hẹn gợi ý: tối gần nhất chưa có video nào hẹn (mỗi ngày 1 video), giờ lấy theo lần hẹn trước
+  function goiY() {
+    var g = "19:30", ban = {}, n = nay(); try { g = localStorage.getItem("kv-gio") || g; } catch (e) {}
+    K.ds.forEach(function (v) { var h = hen(v); Object.keys(h).forEach(function (k) { ban[h[k].slice(0, 10)] = 1; }); });
+    for (var i = 0; i < 400; i++) { var d = new Date(n.slice(0, 10) + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + i); var t = d.toISOString().slice(0, 10); if (!ban[t] && t + "T" + g > n) return t + "T" + g; }
   }
   function nay() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
   function hen(v) { var x = s(v), h = x.hen || {}, o = {}; CH.forEach(function (c) { if (h[c[0]] && !x[c[0]]) o[c[0]] = h[c[0]]; }); return o; }
   function henSom(v) { var h = hen(v); return Object.keys(h).map(function (k) { return h[k]; }).sort()[0] || ""; }
   function gio(t) { return t.slice(8, 10) + "/" + t.slice(5, 7) + " " + t.slice(11, 16); }
-  // nhóm việc: duyet (chờ duyệt) → kehoach (chưa hẹn, chưa đăng đủ) → hen → chualam → du
-  var NHOM = [["duyet", "Chờ Ms duyệt"], ["kehoach", "Đã duyệt, chưa lên kế hoạch"], ["hen", "Đã hẹn giờ đăng"], ["chualam", "Chưa hoàn thiện"], ["du", "Đã đăng đủ 3 kênh"]];
+  // nhóm việc: toi (tới giờ hẹn) → duyet (chờ duyệt) → kehoach (chưa hẹn, chưa đăng đủ) → hen → chualam → du
+  var NHOM = [["toi", "Tới giờ đăng"], ["duyet", "Chờ Ms duyệt"], ["kehoach", "Đã duyệt, chưa lên kế hoạch"], ["hen", "Đã hẹn giờ đăng"], ["chualam", "Chưa hoàn thiện"], ["du", "Đã đăng đủ 3 kênh"]];
   function nhom(v) {
     if (!v.co) return v.cho === 1 ? "duyet" : "chualam";
     if (dem(v) === CH.length) return "du";
+    var hs = henSom(v); if (hs && hs <= nay()) return "toi";
     if (!duyet(v)) return "duyet";
-    return henSom(v) ? "hen" : "kehoach";
+    return hs ? "hen" : "kehoach";
   }
   function thuTu(a, b) {
     function i(v) { return NHOM.map(function (n) { return n[0]; }).indexOf(nhom(v)); }
@@ -86,37 +94,36 @@
   function ong(d, h, n, cls) { return '<div class="kv-ong ' + (cls || "") + '" role="img" aria-label="Đã đăng ' + d + "/" + n + ", đã hẹn " + h + '"><i class="d" style="width:' + (n ? d * 100 / n : 0) + '%"></i><i class="h" style="width:' + (n ? h * 100 / n : 0) + '%"></i></div>'; }
   function demDs(ds) { var c = ds.filter(function (v) { return v.co; }), d = c.filter(function (v) { return dem(v) === CH.length; }).length, h = c.filter(function (v) { return dem(v) < CH.length && henSom(v); }).length; return { n: c.length, d: d, h: h }; }
   function dm(d) { return d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "trước đây"; }
-  function luu(v, patch) {
+  var htT = null, htV = null;
+  function luu(v, patch, tb) {
     if (!ready || !col) { B.toast("Chưa tải xong dữ liệu, Ms chờ vài giây rồi bấm lại nha"); return; }
     var n = Object.assign({}, s(v), patch); Object.keys(n).forEach(function (k) { if (n[k] === null) delete n[k]; });
-    ST[v.ma] = n; ve();
+    var cu = s(v); ST[v.ma] = n; ve();
+    if (tb) { htV = { v: v, cu: cu }; var o = root.querySelector(".kv-ht"); o.firstChild.textContent = tb; o.hidden = false; clearTimeout(htT); htT = setTimeout(function () { o.hidden = true; }, 7000); }
     col.doc(v.ma).set(n).catch(function () { B.toast("Chưa lưu được, Ms thử lại nha"); });
   }
   function hang(v) {
-    var l = loai(v), x = s(v), note, cls = "";
-    if (l === "chualam") note = v.cho === 1 ? "Đã lồng tiếng, chờ Ms duyệt" : v.cho === 2 ? "Đã có hình, chưa lồng tiếng" : "Chưa dựng hình";
-    else if (l === "ra") { note = "Cần rà: đã đăng kênh nào thì bấm kênh đó, rồi bấm “Rà xong”"; cls = "w"; }
-    else if (l === "chua") note = "Chưa đăng kênh nào";
-    else if (l === "thieu") { note = "Còn thiếu: " + CH.filter(function (c) { return !x[c[0]]; }).map(function (c) { return c[1]; }).join(", "); cls = "w"; }
-    else { note = "Đã đăng đủ 3 kênh"; cls = "ok"; }
-    var hs = henSom(v);
-    if (hs && l !== "du") {
-      if (hs <= nay()) { note = "Đã tới giờ hẹn " + gio(hs) + ": bấm vào kênh để xác nhận đã đăng"; cls = "w"; }
-      else { note = "Đã hẹn giờ, sớm nhất " + gio(hs); cls = ""; }
-    }
-    var h = '<div class="kv-r' + (v.co ? "" : " no") + '" data-ma="' + v.ma + '"><div class="kv-ma">' + v.ma + '</div><div><div class="kv-t">' + esc(v.ten) + '</div><div class="kv-s ' + cls + '">' + note + "</div>" + (v.co ? '<div class="kv-mt">' + ong(dem(v), Object.keys(hen(v)).length, CH.length, "xs") + dem(v) + "/3 kênh · Tuần " + v.tuan + "</div>" : "") + "</div>";
+    var x = s(v), n = nhom(v), H = hen(v), hs = henSom(v), toi = hs && hs <= nay(), tt = "", h;
+    if (!v.co) tt = v.cho === 1 ? "Đã lồng tiếng, chờ Ms duyệt" : v.cho === 2 ? "Đã có hình, chưa lồng tiếng" : "Chưa dựng hình";
+    else if (n === "du") tt = '<span class="ok">Đã đăng đủ 3 kênh</span>';
+    else if (toi) tt = '<span class="w">Tới giờ hẹn ' + gio(hs) + ", đăng rồi thì bấm Đã đăng</span>";
+    else if (hs) tt = '<span class="h">Hẹn ' + gio(hs) + "</span>";
+    h = '<div class="kv-r' + (v.co ? "" : " no") + '" data-ma="' + v.ma + '"><div class="kv-ma">' + v.ma + '</div><div><div class="kv-t">' + esc(v.ten) + '</div><div class="kv-l">' + tt;
     if (v.co) {
-      h += '<div class="kv-a">' + CH.map(function (c) { var o = x[c[0]], g = hen(v)[c[0]]; return '<button type="button" class="kv-c' + (o ? " on" : g ? " hen" : "") + '" data-k="' + c[0] + '"' + (g ? ' title="Đã hẹn giờ. Đăng xong thì bấm để xác nhận"' : "") + ">" + c[1] + (o ? " ✓ " + dm(o.d) : g ? " ⏰ " + gio(g) : "") + "</button>"; }).join("");
-      if (l !== "du") h += '<button type="button" class="kv-c" data-x="hen">' + (hs ? "Sửa giờ hẹn" : "Hẹn giờ") + "</button>";
-      if (l === "ra") h += '<button type="button" class="kv-c go" data-x="ra">Rà xong</button>';
-      h += '<button type="button" class="kv-c' + (duyet(v) ? "" : " go") + '" data-x="duyet">' + (duyet(v) ? "Đã duyệt" : "Chờ duyệt") + "</button>";
-      if (v.dr) h += '<a class="kv-c" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(v.dr) + '/view">Mở video</a>';
-      if (v.cap) h += '<button type="button" class="kv-c" data-x="cap">Chép caption</button>';
-      h += "</div>";
-      if (mo && mo.ma === v.ma && mo.hen) h += '<div class="kv-ed">Giờ đăng <input type="datetime-local" value="' + esc(mo.t) + '" aria-label="Ngày giờ hẹn đăng">' + CH.filter(function (c) { return !x[c[0]]; }).map(function (c) { return '<button type="button" class="kv-c' + (mo.ks[c[0]] ? " hen" : "") + '" aria-pressed="' + !!mo.ks[c[0]] + '" data-hk="' + c[0] + '">' + c[1] + (mo.ks[c[0]] ? " ✓" : "") + "</button>"; }).join("") + '<button type="button" class="kv-c go" data-x="luuhen">Lưu giờ hẹn</button>' + (hs ? '<button type="button" class="kv-c" data-x="bohen">Bỏ hẹn</button>' : "") + '<button type="button" class="kv-c" data-x="dong">Đóng</button></div>';
-      else if (mo && mo.ma === v.ma && x[mo.k]) h += '<div class="kv-ed">Ngày đăng ' + CH.filter(function (c) { return c[0] === mo.k; })[0][1] + ' <input type="date" value="' + esc(x[mo.k].d) + '" aria-label="Ngày đăng"><button type="button" class="kv-c" data-x="bo">Bỏ đánh dấu</button><button type="button" class="kv-c" data-x="dong">Đóng</button></div>';
+      if (v.dr) h += '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(v.dr) + '/view">Xem video</a>';
+      if (v.cap) h += '<button type="button" data-x="cap">Chép caption</button>';
+      h += '</div></div><div class="kv-a"><div class="kv-seg" role="group" aria-label="Đã đăng kênh nào">' + CH.map(function (c) {
+        var o = x[c[0]], g = H[c[0]];
+        return '<button type="button" class="' + (o ? "on" : g ? "hen" : "") + '" data-k="' + c[0] + '" title="' + (o ? "Đã đăng " + dm(o.d) + ". Bấm để sửa" : (g ? "Hẹn " + gio(g) + ". " : "") + "Đăng xong thì bấm") + '">' + (o ? "✓ " : "") + c[1] + "</button>";
+      }).join("") + (n === "du" ? "" : '<button type="button" class="ca" data-x="ca" title="Đã đăng cả 3 kênh">Cả 3</button>') + "</div>";
+      // mỗi video đúng 1 nút: việc cần làm tiếp theo
+      var g = n === "duyet" ? ["duyet", "Duyệt", ""] : toi ? ["ca", "Đã đăng", ""] : n === "hen" ? ["hen", "Sửa hẹn", " n"] : n === "kehoach" ? ["hen", "Hẹn giờ", " n"] : ["", "", " x"];
+      h += '<button type="button" class="kv-go' + g[2] + '" data-x="' + g[0] + '"' + (g[0] ? "" : " tabindex=-1 aria-hidden=true") + ">" + g[1] + "</button></div>";
+      if (mo && mo.ma === v.ma && mo.hen) h += '<div class="kv-ed">Đăng lúc <input type="datetime-local" value="' + esc(mo.t) + '" aria-label="Ngày giờ hẹn đăng">' + CH.filter(function (c) { return !x[c[0]]; }).map(function (c) { return '<button type="button" class="kv-c' + (mo.ks[c[0]] ? " hen" : "") + '" aria-pressed="' + !!mo.ks[c[0]] + '" data-hk="' + c[0] + '">' + (mo.ks[c[0]] ? "✓ " : "") + c[1] + "</button>"; }).join("") + '<button type="button" class="kv-go" data-x="luuhen">Lưu</button><span class="kv-l">' + (hs ? '<button type="button" data-x="bohen">Bỏ hẹn</button>' : "") + '<button type="button" data-x="boduyet">Trả về chờ duyệt</button><button type="button" data-x="dong">Đóng</button></span></div>';
+      else if (mo && mo.ma === v.ma && x[mo.k]) h += '<div class="kv-ed">Ngày đăng ' + CH.filter(function (c) { return c[0] === mo.k; })[0][1] + ' <input type="date" value="' + esc(x[mo.k].d) + '" aria-label="Ngày đăng"><span class="kv-l"><button type="button" data-x="bo">Chưa đăng, bỏ đánh dấu</button><button type="button" data-x="dong">Đóng</button></span></div>';
+      return h + "</div>";
     }
-    return h + "</div>";
+    return h + "</div></div></div>";
   }
   function bang(ds) {
     var a = demDs(ds), con = a.n - a.d - a.h, co = ds.filter(function (v) { return v.co; });
@@ -134,11 +141,11 @@
   function ve() {
     var trongMuc = K.ds.filter(function (v) { return muc === "all" || v.muc === muc; }), n = {};
     trongMuc.forEach(function (v) { var l = nhom(v); n[l] = (n[l] || 0) + 1; });
-    var T = [["all", "Tất cả video", trongMuc.length]].concat(NHOM.map(function (g) { return [g[0], g[0] === "kehoach" ? "Chưa lên kế hoạch" : g[1], n[g[0]]]; }));
+    var T = [["all", "Tất cả video", trongMuc.length]].concat(NHOM.filter(function (g) { return g[0] !== "toi" || n.toi || loc === "toi"; }).map(function (g) { return [g[0], g[0] === "kehoach" ? "Chưa lên kế hoạch" : g[1], n[g[0]]]; }));
     root.querySelector(".kv-bang").innerHTML = bang(trongMuc);
     root.querySelector(".kv-tiles").innerHTML = T.map(function (t) { return '<button type="button" class="kv-tile" data-loc="' + t[0] + '" aria-pressed="' + (loc === t[0]) + '"><b>' + (t[2] || 0) + "</b><span>" + t[1] + "</span></button>"; }).join("");
     root.querySelector(".kv-mucs").innerHTML = [{ id: "all", ten: "Tất cả mục" }].concat(K.muc).map(function (m, i) { return '<button type="button" class="kv-pill" data-muc="' + m.id + '" aria-pressed="' + (muc === m.id) + '">' + (i ? i + ". " : "") + m.ten + "</button>"; }).join("");
-    root.querySelector(".kv-xep").innerHTML = [["viec", "Xếp theo việc cần làm"], ["tuan", "Xếp theo tuần"]].map(function (x) { return '<button type="button" class="kv-pill" data-xep="' + x[0] + '" aria-pressed="' + (xep === x[0]) + '">' + x[1] + "</button>"; }).join("");
+    root.querySelector(".kv-xep").innerHTML = [["viec", "Việc cần làm"], ["tuan", "Theo tuần"]].map(function (x) { return '<button type="button" class="kv-pill" data-xep="' + x[0] + '" aria-pressed="' + (xep === x[0]) + '">' + x[1] + "</button>"; }).join("");
     var tim = q.trim().toLowerCase(), h = "";
     function khop(v) { return (loc === "all" || nhom(v) === loc) && (!tim || (v.ma + " " + v.ten).toLowerCase().indexOf(tim) >= 0); }
     if (xep === "viec") NHOM.forEach(function (g) {
@@ -159,8 +166,8 @@
     });
     root.querySelector(".kv-list").innerHTML = h || '<div class="kv-0">Không có video nào khớp.</div>';
   }
-  root.innerHTML = '<h2>Kho video</h2><p class="kv-sub">Hẹn lịch trên TikTok, Facebook, Zalo xong thì bấm “Hẹn giờ” để ghi lại; đăng xong kênh nào thì bấm kênh đó. Mã video (TV-01, CS-01…) trùng với tên file trong thư mục 3. HỌC LÀM VIDEO trên máy.</p>' +
-    '<div class="kv-bang"></div><div class="kv-tiles"></div><div class="kv-bar kv-mucs"></div><div class="kv-bar"><input class="kv-q" type="search" placeholder="Tìm theo tên hoặc mã video" aria-label="Tìm video"></div><div class="kv-bar kv-xep"></div><div class="kv-list"></div>';
+  root.innerHTML = '<h2>Kho video</h2><p class="kv-sub">Đăng kênh nào xong thì bấm tên kênh đó. Mã video (TV-01, CS-01…) trùng với tên file trong thư mục 3. HỌC LÀM VIDEO trên máy.</p>' +
+    '<div class="kv-bang"></div><div class="kv-tiles"></div><div class="kv-bar kv-mucs"></div><div class="kv-bar kv-tim"><input class="kv-q" type="search" placeholder="Tìm theo tên hoặc mã video" aria-label="Tìm video"><div class="kv-xep" style="display:flex;gap:8px"></div></div><div class="kv-list"></div><div class="kv-ht" role="status" hidden><span></span><button type="button" data-x="hoantac">Hoàn tác</button></div>';
   ve();
   root.querySelector(".kv-q").addEventListener("input", function (e) { q = e.target.value; ve(); });
   root.addEventListener("click", function (e) {
@@ -168,34 +175,42 @@
     if (b.dataset.loc) { loc = b.dataset.loc; ve(); return; }
     if (b.dataset.muc) { muc = b.dataset.muc; try { localStorage.setItem("kv-muc", muc); } catch (er) {} ve(); return; }
     if (b.dataset.xep) { xep = b.dataset.xep; try { localStorage.setItem("kv-xep", xep); } catch (er) {} ve(); return; }
+    if (b.dataset.x === "hoantac") { b.parentNode.hidden = true; if (htV) { var c0 = htV; htV = null; ST[c0.v.ma] = c0.cu; ve(); col.doc(c0.v.ma).set(c0.cu).catch(function () { B.toast("Chưa lưu được, Ms thử lại nha"); }); } return; }
     var r = b.closest(".kv-r"); if (!r) return;
     var v = K.ds.filter(function (o) { return o.ma === r.dataset.ma; })[0], k = b.dataset.k, x = b.dataset.x, p = {};
+    function dang(ks) {   // đánh dấu đã đăng; đăng rồi nghĩa là đã duyệt
+      var h = Object.assign({}, s(v).hen);
+      ks.forEach(function (c) { var g = hen(v)[c]; p[c] = { d: g && g <= nay() ? g.slice(0, 10) : B.today() }; delete h[c]; });
+      p.hen = Object.keys(h).length ? h : null; p.duyet = true; mo = null;
+      luu(v, p, v.ma + ": đã đăng " + ks.map(function (c) { return CH.filter(function (y) { return y[0] === c; })[0][1]; }).join(", "));
+    }
     if (k) {
       if (s(v)[k]) { mo = mo && mo.ma === v.ma && mo.k === k ? null : { ma: v.ma, k: k }; ve(); return; }   // đã đăng rồi: chỉ mở ô sửa, không ghi đè
-      var g = hen(v)[k];
-      p[k] = { d: g ? (g <= nay() ? g.slice(0, 10) : B.today()) : loai(v) === "ra" ? "" : B.today() };
-      if (g) { p.hen = Object.assign({}, s(v).hen); delete p.hen[k]; if (!Object.keys(p.hen).length) p.hen = null; }
-      luu(v, p);
+      dang([k]);
+    } else if (x === "ca") {
+      var toi = henSom(v) && henSom(v) <= nay(), con = CH.map(function (c) { return c[0]; }).filter(function (c) { return !s(v)[c] && (b.className.indexOf("kv-go") < 0 || !toi || (hen(v)[c] && hen(v)[c] <= nay())); });
+      dang(con);
     } else if (b.dataset.hk) { mo.ks[b.dataset.hk] = !mo.ks[b.dataset.hk]; ve(); }
     else if (x === "hen") {
       if (mo && mo.hen && mo.ma === v.ma) { mo = null; ve(); return; }
       var h0 = hen(v), co = Object.keys(h0).length, ks = {}; CH.forEach(function (c) { if (!s(v)[c[0]] && (!co || h0[c[0]] === henSom(v))) ks[c[0]] = true; });
-      mo = { ma: v.ma, hen: true, t: henSom(v) || B.today() + "T19:30", ks: ks }; ve();
+      mo = { ma: v.ma, hen: true, t: henSom(v) || goiY(), ks: ks }; ve();
     } else if (x === "luuhen") {
       var chon = Object.keys(mo.ks).filter(function (c) { return mo.ks[c]; });
       if (!mo.t || !chon.length) { B.toast("Ms chọn ngày giờ và ít nhất một kênh nha"); return; }
       if (mo.t <= nay()) { B.toast("Giờ hẹn đã qua, Ms chọn giờ sau bây giờ nha"); return; }
       if (!ready) { luu(v, {}); return; }
-      p.hen = Object.assign({}, hen(v)); chon.forEach(function (c) { p.hen[c] = mo.t; }); p.ra = true;   // hẹn giờ = chưa đăng, khỏi rà nữa
-      var tb = "Đã hẹn " + v.ma + " lúc " + gio(mo.t); mo = null; luu(v, p); B.toast(tb);
-    } else if (x === "bohen") { p.hen = null; mo = null; luu(v, p); }
-    else if (x === "ra") luu(v, { ra: true });
-    else if (x === "duyet") luu(v, { duyet: !duyet(v) });
-    else if (x === "bo") { p[mo.k] = null; mo = null; luu(v, p); }
+      p.hen = Object.assign({}, hen(v)); chon.forEach(function (c) { p.hen[c] = mo.t; });
+      try { localStorage.setItem("kv-gio", mo.t.slice(11, 16)); } catch (er) {}
+      var tb = v.ma + ": hẹn " + gio(mo.t); mo = null; luu(v, p, tb);
+    } else if (x === "bohen") { p.hen = null; mo = null; luu(v, p, v.ma + ": đã bỏ hẹn"); }
+    else if (x === "duyet") luu(v, { duyet: true }, v.ma + ": đã duyệt");
+    else if (x === "boduyet") { mo = null; luu(v, { duyet: false }, v.ma + ": trả về chờ duyệt"); }
+    else if (x === "bo") { p[mo.k] = null; mo = null; luu(v, p, v.ma + ": đã bỏ đánh dấu"); }
     else if (x === "dong") { mo = null; ve(); }
     else if (x === "cap") {
       var da = CH.filter(function (c) { return s(v)[c[0]]; }).map(function (c) { return c[1]; });
-      navigator.clipboard.writeText(v.cap).then(function () { B.toast("Đã chép caption " + v.ma + (da.length ? ". Lưu ý: video này ĐÃ đăng " + da.join(", ") : loai(v) === "ra" ? ". Lưu ý: video này chưa rà đã đăng hay chưa" : "")); }, function () { B.toast("Chưa chép được, Ms thử lại nha"); });
+      navigator.clipboard.writeText(v.cap).then(function () { B.toast("Đã chép caption " + v.ma + (da.length ? ". Lưu ý: video này ĐÃ đăng " + da.join(", ") : "")); }, function () { B.toast("Chưa chép được, Ms thử lại nha"); });
     }
   });
   root.addEventListener("input", function (e) { if (e.target.type === "datetime-local" && mo) mo.t = e.target.value.slice(0, 16); });
