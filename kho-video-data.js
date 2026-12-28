@@ -58,4 +58,6 @@ window.KHO_VIDEO={"muc":[{"id":"TV","ten":"Từ vựng"},
 {"ma":"TN-26","muc":"TN","tuan":4,"ten":"Lớp 7 Unit 12 - Mạo từ a an theo âm đọc"},
 {"ma":"TN-27","muc":"TN","tuan":4,"ten":"Lớp 8 Unit 12 - Tường thuật câu hỏi Wh"},
 {"ma":"TN-28","muc":"TN","tuan":4,"ten":"Lớp 9 Unit 12 - Although hay Despite"},
-{"ma":"PV-01","muc":"PV","tuan":1,"ten":"Từ mục tiêu 6.5 lên IELTS 7.5 sau 1 năm","co":1,"dr":"1IiVHP4Ab8Qlv71Hy46FF8P1W6lJrIOQb","cu":1}]};
+{"ma":"PV-01","muc":"PV","tuan":1,"ten":"Từ mục tiêu 6.5 lên IELTS 7.5 sau 1 năm","co":1,"dr":"1IiVHP4Ab8Qlv71Hy46FF8P1W6lJrIOQb","cu":1},
+{"ma":"PV-02","muc":"PV","tuan":1,"ten":"Tiếng Anh mở ra cả thế giới","cap":"Bạn thân của Ms đã đi qua rất nhiều nước, và điều bạn nhận ra về tiếng Anh không chỉ nằm ở công việc.\n\n#tienganhgiaotiep #dongluchoctienganh #tapdoandaquocgia #msminhthu","co":1,"dr":"1inct5p9G2BsmYW2MXrtLjJ1MeLmxuNbn","duyet":1},
+{"ma":"PV-03","muc":"PV","tuan":1,"ten":"Không có bạn Tây - luyện nói sao","cap":"Xung quanh không có người nước ngoài thì luyện nói tiếng Anh với ai? Cách của bạn Ms rất đơn giản, và chỉ cần một mình.\n\n#luyennoitienganh #tuhoctienganh #speaking #msminhthu","co":1,"dr":"1FAEO46tMXM4edfGeEwdxKgUWsDkO9hxh","duyet":1}]};
