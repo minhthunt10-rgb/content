@@ -110,7 +110,7 @@
     else if (hs) tt = '<span class="h">Hẹn ' + gio(hs) + "</span>";
     h = '<div class="kv-r' + (v.co ? "" : " no") + '" data-ma="' + v.ma + '"><div class="kv-ma">' + v.ma + '</div><div><div class="kv-t">' + esc(v.ten) + '</div><div class="kv-l">' + tt;
     if (v.co) {
-      if (v.dr) h += '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(v.dr) + '/view">Xem video</a>';
+      if (v.dr) h += '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(v.dr) + '/view">Xem video</a><a class="kv-tai" href="https://drive.usercontent.google.com/download?id=' + encodeURIComponent(v.dr) + '&amp;export=download&amp;confirm=t">Tải về máy</a>';
       if (v.cap) h += '<button type="button" data-x="cap">Chép caption</button>';
       h += '</div></div><div class="kv-a"><div class="kv-seg" role="group" aria-label="Đã đăng kênh nào">' + CH.map(function (c) {
         var o = x[c[0]], g = H[c[0]];
@@ -167,10 +167,16 @@
     root.querySelector(".kv-list").innerHTML = h || '<div class="kv-0">Không có video nào khớp.</div>';
   }
   root.innerHTML = '<h2>Kho video</h2><p class="kv-sub">Đăng kênh nào xong thì bấm tên kênh đó. Mã video (TV-01, CS-01…) trùng với tên file trong thư mục 3. HỌC LÀM VIDEO trên máy.</p>' +
-    '<div class="kv-bang"></div><div class="kv-tiles"></div><div class="kv-bar kv-mucs"></div><div class="kv-bar kv-tim"><input class="kv-q" type="search" placeholder="Tìm theo tên hoặc mã video" aria-label="Tìm video"><div class="kv-xep" style="display:flex;gap:8px"></div></div><div class="kv-list"></div><div class="kv-ht" role="status" hidden><span></span><button type="button" data-x="hoantac">Hoàn tác</button></div>';
+    '<div class="kv-bang"></div><div class="kv-tiles"></div><div class="kv-bar kv-mucs"></div><div class="kv-bar kv-tim"><input class="kv-q" type="search" placeholder="Tìm theo tên hoặc mã video" aria-label="Tìm video"><div class="kv-xep" style="display:flex;gap:8px"></div></div><div class="kv-list"></div><div class="kv-ht" role="status" hidden><span></span><button type="button" data-x="hoantac">Hoàn tác</button></div><div class="kv-ht kv-hd" role="status" hidden></div>';
   ve();
   root.querySelector(".kv-q").addEventListener("input", function (e) { q = e.target.value; ve(); });
+  var hdT = null;
   root.addEventListener("click", function (e) {
+    if (e.target.closest("a.kv-tai")) {   // link tự tải; chỉ hiện lời nhắc
+      var hd = root.querySelector(".kv-hd"), ip = /iPhone|iPad/.test(navigator.userAgent);
+      hd.textContent = ip ? "Tải xong: mở ứng dụng Tệp, bấm Chia sẻ, chọn Lưu video. Zalo sẽ thấy video trong Ảnh." : "Video đang tải. Tải xong sẽ nằm trong thư mục Tải xuống.";
+      hd.hidden = false; clearTimeout(hdT); hdT = setTimeout(function () { hd.hidden = true; }, ip ? 12000 : 6000); return;
+    }
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.loc) { loc = b.dataset.loc; ve(); return; }
     if (b.dataset.muc) { muc = b.dataset.muc; try { localStorage.setItem("kv-muc", muc); } catch (er) {} ve(); return; }
