@@ -165,7 +165,7 @@
       '<div class="dm-acts"><button class="dm-b main full" data-dl>⬇ Tải ảnh</button>' +
       '<button class="dm-b" data-cpimg>📋 Chép ảnh</button><button class="dm-b" data-copy>Chép caption</button>' +
       '<button class="dm-b green full" data-save>💾 Lưu vào Backup</button></div>' +
-      '<div class="dm-hint" style="text-align:center">Chép ảnh (hoặc Ctrl+C) rồi mở Zalo / Facebook bấm Ctrl+V để dán.</div>' +
+      '<div class="dm-hint" style="text-align:center">Bấm Chép ảnh (hoặc Ctrl+C) là bài tự lưu vào Backup. Mở Zalo / Facebook bấm Ctrl+V để dán.</div>' +
       '<div style="text-align:center;margin-top:4px"><button class="dm-b link" data-reset>Làm bài cho bạn khác</button></div>' +
     '</div></div></div>';
 
@@ -235,7 +235,8 @@
     }
     return out + "\n\n" + CTA + (window.FOOTER ? "\n\n" + window.FOOTER : "");
   }
-  function title() { var f = st.f; return "Chúc mừng " + (f.ten || "học sinh") + " đạt " + (fmtN(f.diem) || "…") + " điểm " + (f.bai || "bài kiểm tra"); }
+  var bai = {};   // bài đang làm: {id, sig, cap, tieu, anh}; đổi ảnh hoặc "Làm bài cho bạn khác" thì sang bài mới
+  function title() { var f = st.f; return "Chúc mừng " + (f.ten || "học sinh") + (fmtN(f.diem) ? " đạt " + fmtN(f.diem) + " điểm " : " · ") + (f.bai || "bài kiểm tra"); }
   function fillCap() { if (!st.capEdited) $("[data-cap]").value = caption(); }
 
   // ---------- vẽ ảnh ----------
@@ -565,7 +566,7 @@
   function loadPhoto(file) {
     if (!file || !/^image\//.test(file.type)) { B.toast("Chỉ nhận file ảnh nha"); return; }
     var r = new FileReader();
-    r.onload = function () { var im = new Image(); im.onload = function () { photoSrc = im; rot = 0; masks = []; boxes = []; applyRot(); phctl(false); $("[data-z]").value = 100; $("[data-x]").value = 0; $("[data-y]").value = 0; temTop(); refresh(); }; im.src = r.result; };
+    r.onload = function () { var im = new Image(); im.onload = function () { bai = {}; photoSrc = im; rot = 0; masks = []; boxes = []; applyRot(); phctl(false); $("[data-z]").value = 100; $("[data-x]").value = 0; $("[data-y]").value = 0; temTop(); refresh(); }; im.src = r.result; };
     r.readAsDataURL(file);
   }
   var drop = $("[data-drop]"), fin = $("[data-file]");
@@ -646,7 +647,7 @@
   function endPaint() { painting = null; redraw(); }
   cv.addEventListener("pointerup", endPaint); cv.addEventListener("pointercancel", endPaint);
   cv.addEventListener("pointerleave", function () { if (!painting) { hover = null; redraw(); } });
-  $("[data-rmph]").addEventListener("click", function () { photoSrc = null; photo = null; rot = 0; masks = []; boxes = []; phctl(true); refresh(); });
+  $("[data-rmph]").addEventListener("click", function () { bai = {}; photoSrc = null; photo = null; rot = 0; masks = []; boxes = []; phctl(true); refresh(); });
 
   function fileName() { var s = (st.f.ten || "hoc-sinh").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, ""); return "diem-" + s.toLowerCase() + ".png"; }
   function getBlob() { return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(); }, "image/png"); }); }
@@ -658,14 +659,49 @@
     if (dl) { try { await dl.save({ filename: fileName(), data: blob }); B.toast("Đã tải ảnh ✓"); return; } catch (e) {} }
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fileName(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   });
+  function capNow() { return $("[data-cap]").value.replace(/\s+$/, ""); }
+  // lưu bài vào Backup: cùng một bài thì cập nhật bài cũ, không tạo bài trùng. Trả về "moi" | "sua" | "cu" | "loi"
+  var hangLuu = Promise.resolve(), saveBtn = null;
+  function luuBai(b, anh, tieu, cap) {
+    var nut = function (t, khoa) { if (saveBtn) { saveBtn.textContent = t; saveBtn.disabled = khoa; } };
+    var p = hangLuu.then(async function () {
+      nut("Đang lưu…", true);
+      try {
+        var db = B.db(), as = B.assets(), now = new Date().toISOString(), blob = anh ? await anh : null, sig = b.sig, cu = null;
+        if (blob) { var a = new Uint8Array(await blob.arrayBuffer()), h = 5381; for (var i = 0; i < a.length; i++) h = (h * 33 ^ a[i]) | 0; sig = a.length + ":" + h; }
+        if (b.id) { var d = await db.collection("mine").doc(b.id).get(); cu = d.exists ? d.data() : null; }
+        var id = cu ? b.id : "m-" + Date.now().toString(36), doiAnh = !cu || sig !== b.sig;
+        if (cu && !doiAnh && cap === b.cap && tieu === b.tieu) { nut("✓ Đã lưu vào Backup", false); return "cu"; }
+        if (doiAnh && blob && as) {
+          var r = await as.upload(new File([blob], fileName(), { type: "image/png" })), ds = [];
+          if (cu) { var ph = await db.collection("myphotos").doc(id).get(); ds = ((ph.exists && ph.data().list) || []).filter(function (x) { return x.id !== b.anh; }); }
+          await db.collection("myphotos").doc(id).set({ list: [{ id: r.id, url: r.url }].concat(ds), at: now });   // giữ ảnh Ms thêm riêng
+          b.anh = r.id;
+        }
+        if (cu) { var n = Object.assign({}, cu); if (tieu !== b.tieu) n.title = tieu; if (cap !== b.cap) n.caption = cap; await db.collection("mine").doc(id).set(n); }   // giữ ngày đã xếp
+        else await db.collection("mine").doc(id).set({ date: "", time: "", title: tieu, platform: "fbzalo", pillar: "brand", format: "Bài viết", caption: cap, kind: "diem", at: now });
+        b.id = id; b.sig = sig; b.cap = cap; b.tieu = tieu;
+        nut("✓ Đã lưu vào Backup", false); return cu ? "sua" : "moi";
+      } catch (er) { luuBai.loi = er; nut("💾 Lưu vào Backup", false); return "loi"; }
+    });
+    hangLuu = p.then(function () { setTimeout(function () { if (saveBtn && !saveBtn.disabled) saveBtn.textContent = "💾 Lưu vào Backup"; }, 2500); });
+    return p;
+  }
   async function copyImg() {
     if (!photo) { B.toast("Thêm ảnh bài kiểm tra trước nha"); return; }
+    var b0 = bai, t0 = title(), c0 = capNow(), anh = getBlob(), bl; anh.catch(function () {});
     try {
       if (!navigator.clipboard || !window.ClipboardItem) throw 0;
-      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": getBlob() })]); }
-      catch (e1) { var bl = await getBlob(); await navigator.clipboard.write([new ClipboardItem({ "image/png": bl })]); }
-      B.toast("Đã chép ảnh ✓ Mở Zalo / Facebook bấm Ctrl+V để dán");
-    } catch (e) { B.toast("Trình duyệt chưa cho chép ảnh ở đây, cô bấm ⬇ Tải ảnh nha"); }
+      try { await navigator.clipboard.write([new ClipboardItem({ "image/png": anh })]); }
+      catch (e1) { bl = await anh; await navigator.clipboard.write([new ClipboardItem({ "image/png": bl })]); }
+    } catch (e) { B.toast("Trình duyệt chưa cho chép ảnh ở đây, cô bấm ⬇ Tải ảnh nha"); return; }
+    B.toast("Đã chép ảnh ✓ Mở Zalo / Facebook bấm Ctrl+V để dán");
+    if (!B.db() || !B.canWrite()) return;
+    var kq = await luuBai(b0, anh, t0, c0);
+    if (kq === "moi") B.toast("Đã chép ảnh ✓ và tự lưu vào Backup ✓");
+    else if (kq === "sua") B.toast("Đã chép ảnh ✓ và cập nhật bài trong Backup ✓");
+    else if (kq === "cu") B.toast("Đã chép ảnh ✓ Bài này đã có trong Backup");
+    else B.toast("Đã chép ảnh ✓ nhưng chưa lưu được, Ms bấm 💾 Lưu vào Backup nha");
   }
   $("[data-cpimg]").addEventListener("click", copyImg);
   document.addEventListener("keydown", function (e) {
@@ -677,29 +713,18 @@
   });
   $("[data-copy]").addEventListener("click", function () {
     var t = $("[data-cap]").value;
-    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { B.toast("Đã chép caption ✓"); }, function () { $("[data-cap]").select(); B.toast("Nhấn Ctrl+C để chép nha"); });
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { B.toast("Đã chép caption ✓"); if (bai.id && B.db() && B.canWrite() && capNow() !== bai.cap) luuBai(bai, null, title(), capNow()).then(function (k) { if (k === "sua") B.toast("Đã chép caption ✓ và cập nhật bài trong Backup ✓"); }); }, function () { $("[data-cap]").select(); B.toast("Nhấn Ctrl+C để chép nha"); });
   });
-  $("[data-save]").addEventListener("click", async function (e) {
+  saveBtn = $("[data-save]");
+  saveBtn.addEventListener("click", async function () {
     if (needInfo()) return;
-    var db = B.db(), as = B.assets();
-    if (!db || !B.canWrite()) { B.toast("Mở trang trong Claude để lưu nhé"); return; }
-    var btn = e.currentTarget; btn.disabled = true; btn.textContent = "Đang lưu…";
-    var id = "m-" + Date.now().toString(36);
-    try {
-      if (as) {
-        var blob = await getBlob(), file = new File([blob], fileName(), { type: "image/png" });
-        var r = await as.upload(file);
-        await db.collection("myphotos").doc(id).set({ list: [{ id: r.id, url: r.url }], at: new Date().toISOString() });
-      }
-      await db.collection("mine").doc(id).set({ date: "", time: "", title: title(), platform: "fbzalo", pillar: "brand", format: "Bài viết", caption: $("[data-cap]").value.replace(/\s+$/, ""), kind: "diem", at: new Date().toISOString() });
-      B.toast("Đã lưu vào Backup ✓ Kéo bài vào ngày đăng ở tab Lịch đăng nha");
-      btn.textContent = "✓ Đã lưu vào Backup";
-      setTimeout(function () { btn.disabled = false; btn.textContent = "💾 Lưu vào Backup"; }, 2500);
-    } catch (er) { btn.disabled = false; btn.textContent = "💾 Lưu vào Backup"; B.toast("Chưa lưu được" + (er && er.code === "too_large" ? " (ảnh quá lớn)" : "") + ", cô thử lại nha"); }
+    if (!B.db() || !B.canWrite()) { B.toast("Mở trang trong Claude để lưu nhé"); return; }
+    var k = await luuBai(bai, getBlob(), title(), capNow());
+    B.toast(k === "moi" ? "Đã lưu vào Backup ✓ Kéo bài vào ngày đăng ở tab Lịch đăng nha" : k === "sua" ? "Đã cập nhật bài trong Backup ✓" : k === "cu" ? "Bài này đã có trong Backup rồi ✓" : "Chưa lưu được" + (luuBai.loi && luuBai.loi.code === "too_large" ? " (ảnh quá lớn)" : "") + ", cô thử lại nha");
   });
   $("[data-reset]").addEventListener("click", function () {
     ["ten", "diem", "truoc", "khen", "slogan"].forEach(function (k) { var el = $('[data-f="' + k + '"]'); if (el) el.value = ""; });
-    photoSrc = null; photo = null; rot = 0; masks = []; boxes = []; phctl(true); st.capEdited = false; refresh(); $('[data-f="ten"]').focus();
+    bai = {}; photoSrc = null; photo = null; rot = 0; masks = []; boxes = []; phctl(true); st.capEdited = false; refresh(); $('[data-f="ten"]').focus();
   });
 
   // ---------- khởi động ----------
