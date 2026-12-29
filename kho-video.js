@@ -172,7 +172,7 @@
     });
     root.querySelector(".kv-list").innerHTML = h || '<div class="kv-0">Không có video nào khớp.</div>';
   }
-  root.innerHTML = '<h2>Kho video</h2><p class="kv-sub">Đăng kênh nào xong thì bấm tên kênh đó. Mã video (TV-01, CS-01…) trùng với tên file trong thư mục 3. HỌC LÀM VIDEO trên máy. Bộ ảnh TikTok: bấm “Tải ảnh” là tải hết ảnh của bộ đó (một file nén, mở ra là đủ ảnh).</p>' +
+  root.innerHTML = '<h2>Kho video</h2><p class="kv-sub">Đăng kênh nào xong thì bấm tên kênh đó. Mã video (TV-01, CS-01…) trùng với tên file trong thư mục 3. HỌC LÀM VIDEO trên máy.</p>' +
     '<div class="kv-bang"></div><div class="kv-tiles"></div><div class="kv-bar kv-mucs"></div><div class="kv-bar kv-tim"><input class="kv-q" type="search" placeholder="Tìm theo tên hoặc mã video" aria-label="Tìm video"><div class="kv-xep" style="display:flex;gap:8px"></div></div><div class="kv-list"></div><div class="kv-ht" role="status" hidden><span></span><button type="button" data-x="hoantac">Hoàn tác</button></div><div class="kv-ht kv-hd" role="status" hidden></div>';
   ve();
   root.querySelector(".kv-q").addEventListener("input", function (e) { q = e.target.value; ve(); });
