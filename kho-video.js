@@ -62,7 +62,7 @@
   document.head.appendChild(css);
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
-  function kenh(v) { return v.anh ? CH.slice(0, 1) : CH; }   // bộ ảnh chỉ đăng TikTok
+  function kenh() { return CH; }   // video lẫn bộ ảnh đều đăng 3 kênh
   function s(v) { return ST[v.ma] || {}; }
   function dem(v) { return kenh(v).filter(function (c) { return s(v)[c[0]]; }).length; }
   function duyet(v) { var d = s(v).duyet; return d === undefined ? !!v.duyet : !!d; }
@@ -108,7 +108,7 @@
   function hang(v) {
     var x = s(v), n = nhom(v), H = hen(v), hs = henSom(v), toi = hs && hs <= nay(), tt = "", h;
     if (!v.co) tt = v.cho === 1 ? "Đã lồng tiếng, chờ Ms duyệt" : v.cho === 2 ? "Đã có hình, chưa lồng tiếng" : "Chưa dựng hình";
-    else if (n === "du") tt = '<span class="ok">' + (v.anh ? "Đã đăng TikTok" : "Đã đăng đủ 3 kênh") + "</span>";
+    else if (n === "du") tt = '<span class="ok">' + "Đã đăng đủ 3 kênh" + "</span>";
     else if (toi) tt = '<span class="w">Tới giờ hẹn ' + gio(hs) + ", đăng rồi thì bấm Đã đăng</span>";
     else if (hs) tt = '<span class="h">Hẹn ' + gio(hs) + "</span>";
     h = '<div class="kv-r' + (v.co ? "" : " no") + '" data-ma="' + v.ma + '"><div class="kv-ma">' + v.ma + '</div><div><div class="kv-t">' + esc(v.ten) + '</div><div class="kv-l">' + tt;
@@ -117,11 +117,12 @@
         if (v.dr) h += '<a class="kv-tai" href="https://drive.usercontent.google.com/download?id=' + encodeURIComponent(v.dr) + '&amp;export=download&amp;confirm=t">Tải ' + v.anh + " ảnh</a>";
         if (v.tm) h += '<a target="_blank" rel="noopener" href="https://drive.google.com/drive/folders/' + encodeURIComponent(v.tm) + '">Xem ảnh</a>';
       } else if (v.dr) h += '<a target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + encodeURIComponent(v.dr) + '/view">Xem video</a><a class="kv-tai" href="https://drive.usercontent.google.com/download?id=' + encodeURIComponent(v.dr) + '&amp;export=download&amp;confirm=t">Tải về máy</a>';
-      if (v.cap) h += '<button type="button" data-x="cap">Chép caption</button>';
+      if (v.cap) h += '<button type="button" data-x="cap">' + (v.capfb ? "Caption TikTok" : "Chép caption") + "</button>";
+      if (v.capfb) h += '<button type="button" data-x="capfb">Caption Facebook + Zalo</button>';
       h += '</div></div><div class="kv-a"><div class="kv-seg" role="group" aria-label="Đã đăng kênh nào">' + kenh(v).map(function (c) {
         var o = x[c[0]], g = H[c[0]];
         return '<button type="button" class="' + (o ? "on" : g ? "hen" : "") + '" data-k="' + c[0] + '" title="' + (o ? "Đã đăng " + dm(o.d) + ". Bấm để sửa" : (g ? "Hẹn " + gio(g) + ". " : "") + "Đăng xong thì bấm") + '">' + (o ? "✓ " : "") + c[1] + "</button>";
-      }).join("") + (n === "du" || v.anh ? "" : '<button type="button" class="ca" data-x="ca" title="Đã đăng cả 3 kênh">Cả 3</button>') + "</div>";
+      }).join("") + (n === "du" ? "" : '<button type="button" class="ca" data-x="ca" title="Đã đăng cả 3 kênh">Cả 3</button>') + "</div>";
       // mỗi video đúng 1 nút: việc cần làm tiếp theo
       var g = n === "duyet" ? ["duyet", "Duyệt", ""] : toi ? ["ca", "Đã đăng", ""] : hs && n !== "du" ? ["hen", "Sửa hẹn", " n"] : n !== "du" ? ["hen", "Hẹn giờ", " n"] : ["", "", " x"];
       h += '<button type="button" class="kv-go' + g[2] + '" data-x="' + g[0] + '"' + (g[0] ? "" : " tabindex=-1 aria-hidden=true") + ">" + g[1] + "</button></div>";
@@ -220,9 +221,9 @@
     else if (x === "boduyet") { mo = null; luu(v, { duyet: false }, v.ma + ": trả về chờ duyệt"); }
     else if (x === "bo") { p[mo.k] = null; mo = null; luu(v, p, v.ma + ": đã bỏ đánh dấu"); }
     else if (x === "dong") { mo = null; ve(); }
-    else if (x === "cap") {
+    else if (x === "cap" || x === "capfb") {
       var da = CH.filter(function (c) { return s(v)[c[0]]; }).map(function (c) { return c[1]; });
-      navigator.clipboard.writeText(v.cap).then(function () { B.toast("Đã chép caption " + v.ma + (da.length ? ". Lưu ý: video này ĐÃ đăng " + da.join(", ") : "")); }, function () { B.toast("Chưa chép được, Ms thử lại nha"); });
+      navigator.clipboard.writeText(v[x]).then(function () { B.toast("Đã chép caption " + (x === "capfb" ? "Facebook + Zalo " : v.capfb ? "TikTok " : "") + v.ma + (da.length ? ". Lưu ý: bài này ĐÃ đăng " + da.join(", ") : "")); }, function () { B.toast("Chưa chép được, Ms thử lại nha"); });
     }
   });
   root.addEventListener("input", function (e) { if (e.target.type === "datetime-local" && mo) mo.t = e.target.value.slice(0, 16); });
