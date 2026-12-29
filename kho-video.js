@@ -75,20 +75,22 @@
   function nay() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
   function hen(v) { var x = s(v), h = x.hen || {}, o = {}; kenh(v).forEach(function (c) { if (h[c[0]] && !x[c[0]]) o[c[0]] = h[c[0]]; }); return o; }
   function henSom(v) { var h = hen(v); return Object.keys(h).map(function (k) { return h[k]; }).sort()[0] || ""; }
+  // giờ hẹn sớm nhất tính cả kênh đã đăng: để video đứng yên chỗ cũ tới khi đủ 3 kênh
+  function henGoc(v) { var h = s(v).hen || {}; return kenh(v).map(function (c) { return h[c[0]]; }).filter(Boolean).sort()[0] || ""; }
   function gio(t) { return t.slice(8, 10) + "/" + t.slice(5, 7) + " " + t.slice(11, 16); }
   // nhóm việc: toi (tới giờ hẹn) → duyet (chờ duyệt) → kehoach (chưa hẹn, chưa đăng đủ) → hen → chualam → du
   var NHOM = [["toi", "Tới giờ đăng"], ["duyet", "Chờ Ms duyệt"], ["kehoach", "Đã duyệt, chưa lên kế hoạch"], ["hen", "Đã hẹn giờ đăng"], ["chualam", "Chưa hoàn thiện"], ["du", "Đã đăng đủ kênh"]];
   function nhom(v) {
     if (!v.co) return v.cho === 1 ? "duyet" : "chualam";
     if (dem(v) === kenh(v).length) return "du";
-    var hs = henSom(v); if (hs && hs <= nay()) return "toi";
+    var hs = henGoc(v); if (hs && hs <= nay()) return "toi";
     if (!duyet(v)) return "duyet";
     return hs ? "hen" : "kehoach";
   }
   function thuTu(a, b) {
     function i(v) { return NHOM.map(function (n) { return n[0]; }).indexOf(nhom(v)); }
     var d = i(a) - i(b); if (d) return d;
-    if (nhom(a) === "hen") return henSom(a) < henSom(b) ? -1 : henSom(a) > henSom(b) ? 1 : 0;
+    if (nhom(a) === "hen") { var x = henGoc(a), y = henGoc(b); if (x !== y) return x < y ? -1 : 1; }
     return K.ds.indexOf(a) - K.ds.indexOf(b);
   }
   function pt(a, b) { return b ? Math.round(a * 100 / b) : 0; }
@@ -121,7 +123,7 @@
         return '<button type="button" class="' + (o ? "on" : g ? "hen" : "") + '" data-k="' + c[0] + '" title="' + (o ? "Đã đăng " + dm(o.d) + ". Bấm để sửa" : (g ? "Hẹn " + gio(g) + ". " : "") + "Đăng xong thì bấm") + '">' + (o ? "✓ " : "") + c[1] + "</button>";
       }).join("") + (n === "du" || v.anh ? "" : '<button type="button" class="ca" data-x="ca" title="Đã đăng cả 3 kênh">Cả 3</button>') + "</div>";
       // mỗi video đúng 1 nút: việc cần làm tiếp theo
-      var g = n === "duyet" ? ["duyet", "Duyệt", ""] : toi ? ["ca", "Đã đăng", ""] : n === "hen" ? ["hen", "Sửa hẹn", " n"] : n === "kehoach" ? ["hen", "Hẹn giờ", " n"] : ["", "", " x"];
+      var g = n === "duyet" ? ["duyet", "Duyệt", ""] : toi ? ["ca", "Đã đăng", ""] : hs && n !== "du" ? ["hen", "Sửa hẹn", " n"] : n !== "du" ? ["hen", "Hẹn giờ", " n"] : ["", "", " x"];
       h += '<button type="button" class="kv-go' + g[2] + '" data-x="' + g[0] + '"' + (g[0] ? "" : " tabindex=-1 aria-hidden=true") + ">" + g[1] + "</button></div>";
       if (mo && mo.ma === v.ma && mo.hen) h += '<div class="kv-ed">Đăng lúc <input type="datetime-local" value="' + esc(mo.t) + '" aria-label="Ngày giờ hẹn đăng">' + kenh(v).filter(function (c) { return !x[c[0]]; }).map(function (c) { return '<button type="button" class="kv-c' + (mo.ks[c[0]] ? " hen" : "") + '" aria-pressed="' + !!mo.ks[c[0]] + '" data-hk="' + c[0] + '">' + (mo.ks[c[0]] ? "✓ " : "") + c[1] + "</button>"; }).join("") + '<button type="button" class="kv-go" data-x="luuhen">Lưu</button><span class="kv-l">' + (hs ? '<button type="button" data-x="bohen">Bỏ hẹn</button>' : "") + '<button type="button" data-x="boduyet">Trả về chờ duyệt</button><button type="button" data-x="dong">Đóng</button></span></div>';
       else if (mo && mo.ma === v.ma && x[mo.k]) h += '<div class="kv-ed">Ngày đăng ' + CH.filter(function (c) { return c[0] === mo.k; })[0][1] + ' <input type="date" value="' + esc(x[mo.k].d) + '" aria-label="Ngày đăng"><span class="kv-l"><button type="button" data-x="bo">Chưa đăng, bỏ đánh dấu</button><button type="button" data-x="dong">Đóng</button></span></div>';
@@ -188,10 +190,10 @@
     if (b.dataset.x === "hoantac") { b.parentNode.hidden = true; if (htV) { var c0 = htV; htV = null; ST[c0.v.ma] = c0.cu; ve(); col.doc(c0.v.ma).set(c0.cu).catch(function () { B.toast("Chưa lưu được, Ms thử lại nha"); }); } return; }
     var r = b.closest(".kv-r"); if (!r) return;
     var v = K.ds.filter(function (o) { return o.ma === r.dataset.ma; })[0], k = b.dataset.k, x = b.dataset.x, p = {};
-    function dang(ks) {   // đánh dấu đã đăng; đăng rồi nghĩa là đã duyệt
-      var h = Object.assign({}, s(v).hen);
-      ks.forEach(function (c) { var g = hen(v)[c]; p[c] = { d: g && g <= nay() ? g.slice(0, 10) : B.today() }; delete h[c]; });
-      p.hen = Object.keys(h).length ? h : null; p.duyet = true; mo = null;
+    function dang(ks) {   // đánh dấu đã đăng; giữ nguyên duyệt + giờ hẹn để video không nhảy chỗ, đủ 3 kênh mới dọn
+      var du = kenh(v).every(function (c) { return s(v)[c[0]] || ks.indexOf(c[0]) >= 0; });
+      ks.forEach(function (c) { var g = hen(v)[c]; p[c] = { d: g && g <= nay() ? g.slice(0, 10) : B.today() }; });
+      if (du) { p.hen = null; p.duyet = true; } mo = null;
       luu(v, p, v.ma + ": đã đăng " + ks.map(function (c) { return CH.filter(function (y) { return y[0] === c; })[0][1]; }).join(", "));
     }
     if (k) {
