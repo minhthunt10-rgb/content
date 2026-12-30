@@ -267,6 +267,8 @@
         ".ct-card input:focus{border-color:#5a923f;box-shadow:0 0 0 3px rgba(90,146,63,.15)}" +
         ".ct-card button{font:inherit;font-size:16px;font-weight:800;padding:12px;border:0;border-radius:12px;background:#3f6e2a;color:#fff;cursor:pointer}" +
         ".ct-card button:disabled{opacity:.6}" +
+        ".ct-card label.ct-luu{flex-direction:row;align-items:center;gap:10px;font-size:14px;font-weight:500;cursor:pointer}.ct-card label.ct-luu[hidden]{display:none}" +
+        ".ct-luu input{width:20px;height:20px;flex:none;margin:0;padding:0;accent-color:#3f6e2a}" +
         ".ct-err{background:#fff1d6;color:#8a5300;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:600}" +
         ".ct-foot{text-align:center;font-size:12px;color:#8a8f84}";
       document.head.appendChild(css);
@@ -277,12 +279,22 @@
         '<div class="ct-err" hidden></div>' +
         '<label>Tên đăng nhập<input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
         '<label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>' +
+        '<label class="ct-luu" hidden><input type="checkbox" name="luu">Lưu mật khẩu trên máy này</label>' +
         '<button type="submit">Đăng nhập</button>' +
         '<div class="ct-foot">Dùng tài khoản trợ giảng cô đã cấp (giống trang Phiếu học tập).</div></form>';
       document.body.appendChild(wrap); document.body.classList.add("ct-login");
       var f = wrap.querySelector("form"), err = wrap.querySelector(".ct-err"), btn = wrap.querySelector("button");
       var m0 = ""; try { m0 = sessionStorage.getItem("ct-msg") || ""; sessionStorage.removeItem("ct-msg"); } catch (e) {}
       if (m0) { err.textContent = m0; err.hidden = false; }
+      // Lưu mật khẩu: nhờ kho mật khẩu của trình duyệt giữ (Chrome, Edge), không ghi vào dữ liệu trang
+      var coLuu = !!(window.PasswordCredential && navigator.credentials);
+      wrap.querySelector(".ct-luu").hidden = !coLuu;
+      function luuMk(user, pw, ten) {
+        if (!coLuu || !f.luu.checked) return Promise.resolve();
+        try {
+          return Promise.race([navigator.credentials.store(new PasswordCredential({ id: user, password: pw, name: ten || user })), new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {});
+        } catch (e) { return Promise.resolve(); }
+      }
       f.addEventListener("submit", function (e) {
         e.preventDefault();
         btn.disabled = true; btn.textContent = "Đang kiểm tra…"; err.hidden = true;
@@ -291,7 +303,7 @@
           .then(function (j) {
             if (j && j.ok) {
               localStorage.setItem(AK, JSON.stringify({ token: j.token, user: j.user, ten: j.ten, role: j.role }));
-              location.reload(); return;
+              return luuMk(j.user, f.password.value, j.ten).then(function () { location.reload(); });
             }
             var code = j && j.code;
             err.textContent = code === "wrong" ? "Sai tên đăng nhập hoặc mật khẩu." : code === "locked" ? "Nhập sai nhiều lần – chờ 15 phút rồi thử lại." : code === "off" ? "Tài khoản đang bị tắt – liên hệ cô." : "Chưa đăng nhập được, thử lại nhé.";
